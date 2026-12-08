@@ -123,3 +123,51 @@ class TestSceneFetchFallback:
         assert first_pages == [START]
         assert session.vehicle is None
         assert mock_world.spawned_actors == []
+
+    @pytest.mark.asyncio
+    async def test_history_server_down_starts_without_scene(self, mock_world):
+        import requests
+
+        asked = []
+
+        def down(start, end, limit=500, *, next_token=None):
+            asked.append(start)
+            raise requests.exceptions.ConnectionError("[Errno 111] Connection refused")
+
+        session = make_session(mock_world, down)
+        ready = await session.start(START, END)
+        try:
+            assert asked == [START]
+            assert ready["type"] == "session_ready"
+            assert ready["scene_start"] is None
+            assert ready["objects_count"] == 0
+            assert ready["scene_actor_ids"] == []
+            assert session.vehicle is not None
+        finally:
+            session.end()
+
+    @pytest.mark.asyncio
+    async def test_refused_socket_starts_without_scene(self, mock_world):
+        def down(start, end, limit=500, *, next_token=None):
+            raise ConnectionRefusedError(111, "Connection refused")
+
+        session = make_session(mock_world, down)
+        ready = await session.start(START, END)
+        try:
+            assert ready["scene_start"] is None
+            assert session.vehicle is not None
+        finally:
+            session.end()
+
+    @pytest.mark.asyncio
+    async def test_history_server_error_reply_still_fails_the_start(self, mock_world):
+        import requests
+
+        def broken(start, end, limit=500, *, next_token=None):
+            raise requests.exceptions.HTTPError("500 Server Error")
+
+        session = make_session(mock_world, broken)
+        with pytest.raises(requests.exceptions.HTTPError):
+            await session.start(START, END)
+        assert session.vehicle is None
+        assert mock_world.spawned_actors == []

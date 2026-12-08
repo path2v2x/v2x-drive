@@ -26,6 +26,15 @@ from PIL import Image
 
 from digital_twin_bridge.detection_pages import DetectionPaginationLimitExceeded
 from digital_twin_bridge.scene_reconstructor import ReconstructionResult, SceneReconstructor
+
+try:
+    from requests.exceptions import ConnectionError as _RequestsConnectionError
+except ImportError:  # pragma: no cover - the history fetcher is built on requests
+    _RequestsConnectionError = ConnectionError
+
+# A detection history server that cannot be reached (the twin server is down,
+# for example while its disk is full) must not stop people from driving.
+HISTORY_UNREACHABLE = (_RequestsConnectionError, ConnectionError)
 from digital_twin_bridge.openscenario_runner import list_xosc
 from digital_twin_bridge.trajectory_player import (
     TrajectoryPlayer,
@@ -715,8 +724,10 @@ class DriveSession:
         allow.  Each overflow retries with the most recent half of the range
         (``end`` stays fixed).  Once that half would be shorter than
         SCENE_FETCH_MIN_WINDOW_SECONDS, the session starts without a
-        reconstructed scene.  Timeouts and malformed pages still fail the start,
-        and all attempts share the one scene-fetch timeout.
+        reconstructed scene.  So does a history server that cannot be reached
+        (connection refused: the twin server is down).  Timeouts, error replies
+        and malformed pages still fail the start, and all attempts share the one
+        scene-fetch timeout.
 
         Returns ``(result, scene_start)``: the start of the range actually
         rebuilt, or None when the scene was skipped.
@@ -747,6 +758,13 @@ class DriveSession:
                 )
                 start_dt = end_dt - half
                 scene_start = _format_iso_utc(start_dt)
+            except HISTORY_UNREACHABLE as exc:
+                logger.warning(
+                    "Scene fetch %s to %s: the detection history server cannot be reached "
+                    "(%s); starting without the reconstructed scene",
+                    scene_start, end, exc,
+                )
+                return ReconstructionResult(), None
 
     def _slot_names(self) -> tuple:
         """Scenario names that cars we keep in the world may carry (see voices_slots)."""
