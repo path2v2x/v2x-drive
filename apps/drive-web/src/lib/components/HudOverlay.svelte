@@ -43,7 +43,7 @@
 				</span>
 				<span class="text-[10px] sm:text-xs font-body text-gray-500 tracking-wider">KM/H</span>
 				<span class="text-base sm:text-xl font-display font-bold tabular-nums ml-1
-					{telemetry.gear < 0 ? 'text-accent' : 'text-gray-500'}">
+					{telemetry.gear < 0 ? 'text-red-400' : 'text-gray-500'}">
 					{telemetry.gear > 0 ? `D${telemetry.gear}` : telemetry.gear === 0 ? 'N' : 'R'}
 				</span>
 			</div>
@@ -52,7 +52,7 @@
 		<!-- Brake bar -->
 		<div class="flex flex-col items-center gap-1">
 			<div class="w-3 sm:w-4 h-14 sm:h-20 bg-white/5 backdrop-blur-sm rounded-full relative overflow-hidden border border-white/10">
-				<div class="absolute bottom-0 w-full bg-accent rounded-full transition-all duration-75"
+				<div class="absolute bottom-0 w-full bg-red-600 rounded-full transition-all duration-75"
 					style="height: {brakePct * 100}%; box-shadow: 0 0 10px rgba(220,38,38,{brakePct * 0.6})"></div>
 			</div>
 			<span class="text-[8px] sm:text-[10px] font-body text-gray-500 tracking-widest">B</span>
@@ -62,8 +62,8 @@
 	<!-- Recording indicator -->
 	{#if isRecording}
 		<div class="absolute top-12 sm:top-14 right-2 sm:right-4 flex items-center gap-1.5">
-			<div class="w-2 h-2 bg-accent rounded-full animate-pulse shadow-[0_0_6px_rgba(220,38,38,0.5)]"></div>
-			<span class="text-[10px] font-body text-accent/80 tracking-widest">REC</span>
+			<div class="w-2 h-2 bg-red-600 rounded-full animate-pulse shadow-[0_0_6px_rgba(220,38,38,0.5)]"></div>
+			<span class="text-[10px] font-body text-red-400/80 tracking-widest">REC</span>
 		</div>
 	{/if}
 

@@ -321,7 +321,7 @@
 	<title>V2X Drive · Editor</title>
 </svelte:head>
 
-<div class="relative h-screen w-screen overflow-hidden bg-black font-mono text-[12px] leading-[18px] text-gray-100">
+<div class="sr-theme relative h-screen w-screen overflow-hidden bg-black font-mono text-[12px] leading-[18px] text-gray-100">
 	<!-- camera -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div

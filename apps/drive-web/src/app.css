@@ -113,3 +113,48 @@ body {
 	color: var(--color-text-secondary) !important;
 	font-size: 1rem !important;
 }
+
+/* ── Start-screen look (Slow Roads palette) for the drive and editor pages ──
+   Tailwind utilities read these variables, so every component inside an element with the
+   class sr-theme follows them without changes of its own: the grays become slate and warm
+   white, white is warm white, black is slate, the accent is warm white, the fonts are Space
+   Grotesk and Sono, corners are crisper. Status colors (red, amber, green, cyan, blue) keep
+   their meaning and are not touched. */
+.sr-theme {
+	--color-white: #f4f2ed;
+	--color-black: #23262c;
+	--color-gray-50: #f4f2ed;
+	--color-gray-100: #e8e6e0;
+	--color-gray-200: #d2d1cd;
+	--color-gray-300: #bdbbb5;
+	--color-gray-400: #a3a19b;
+	--color-gray-500: #87857f;
+	--color-gray-600: #6a6c6a;
+	--color-gray-700: #4c5456;
+	--color-gray-800: #3a4244;
+	--color-gray-900: #2c3235;
+	--color-gray-950: #23262c;
+	--color-accent: #f4f2ed;
+	--color-accent-glow: rgba(244, 242, 237, 0.35);
+	--color-surface: #2c3235;
+	--color-surface-elevated: #3a4244;
+	--color-border: #4c5456;
+	--color-text-primary: #f4f2ed;
+	--color-text-secondary: #a3a19b;
+	--color-text-muted: #87857f;
+	--font-display: 'Space Grotesk', system-ui, sans-serif;
+	--font-body: 'Sono', monospace;
+	--font-mono: 'Sono', monospace;
+	--radius-lg: 0.25rem;
+	--radius-xl: 0.375rem;
+	--radius-2xl: 0.5rem;
+}
+.sr-theme ::-webkit-scrollbar-thumb {
+	background: rgba(244, 242, 237, 0.18);
+}
+.sr-theme ::-webkit-scrollbar-thumb:hover {
+	background: rgba(244, 242, 237, 0.3);
+}
+.sr-theme ::selection {
+	background: rgba(244, 242, 237, 0.25);
+}

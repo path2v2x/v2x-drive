@@ -131,7 +131,7 @@
 								? 'border-accent bg-accent/10'
 								: 'border-gray-700 bg-gray-800/50'}">
 						{#if i < step}
-							<svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+							<svg class="w-4 h-4 text-gray-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
 								<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
 							</svg>
 						{:else}
@@ -172,7 +172,7 @@
 						</button>
 					{/if}
 					<button onclick={startDetection}
-						class="flex-1 py-3.5 bg-accent hover:bg-red-500 rounded-xl text-sm font-display font-bold tracking-widest uppercase text-white transition-all duration-200 shadow-[0_0_20px_rgba(220,38,38,0.3)] hover:shadow-[0_0_30px_rgba(220,38,38,0.5)] cursor-pointer">
+						class="flex-1 py-3.5 bg-accent hover:bg-gray-100 rounded-xl text-sm font-display font-bold tracking-widest uppercase text-gray-900 transition-all duration-200 shadow-[0_0_20px_rgba(244,242,237,0.25)] hover:shadow-[0_0_30px_rgba(244,242,237,0.4)] cursor-pointer">
 						Start Detection
 					</button>
 				</div>
@@ -183,7 +183,7 @@
 						{#each $rawAxes as axis, i}
 							<div class="relative flex flex-col items-center p-2.5 rounded-xl transition-all duration-200
 								{detectedAxis === i
-									? 'bg-accent/10 border border-accent/50 shadow-[0_0_10px_rgba(220,38,38,0.15)]'
+									? 'bg-accent/10 border border-accent/50 shadow-[0_0_10px_rgba(244,242,237,0.15)]'
 									: 'bg-gray-800/50 border border-gray-800'}">
 								<span class="text-[9px] font-body text-gray-600 tracking-wider mb-1.5">AX{i}</span>
 								<!-- Mini bar visualization -->

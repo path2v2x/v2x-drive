@@ -720,15 +720,15 @@
 
 <svelte:window onkeydown={handleKeydown} onbeforeunload={cleanupSession} />
 
-{#if showCalibration}
-	<CalibrationWizard onComplete={handleCalibrationComplete} />
-{/if}
+<div class="sr-theme h-screen w-screen bg-black relative overflow-hidden" style="--hud-w: {driveState === 'driving' ? hudWidth : '0px'}; --rail-w: {driveState === 'driving' ? railWidth : '0px'}">
+	{#if showCalibration}
+		<CalibrationWizard onComplete={handleCalibrationComplete} />
+	{/if}
 
-{#if showXoscPicker}
-	<ScenarioPicker onclose={() => { showXoscPicker = false; }} />
-{/if}
+	{#if showXoscPicker}
+		<ScenarioPicker onclose={() => { showXoscPicker = false; }} />
+	{/if}
 
-<div class="h-screen w-screen bg-black relative overflow-hidden" style="--hud-w: {driveState === 'driving' ? hudWidth : '0px'}; --rail-w: {driveState === 'driving' ? railWidth : '0px'}">
 	<!-- The start screen draws its own Home link. Driving HUD: the top-left is the map toggle,
 	     so the link sits in the top-center pill. -->
 	{#if driveState !== 'idle' && driveState !== 'connecting'}

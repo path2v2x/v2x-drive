@@ -158,7 +158,7 @@
 						<button
 							onclick={handleStart}
 							disabled={!selectedFile || !configured}
-							class="px-5 py-2.5 bg-accent hover:bg-red-500 disabled:bg-gray-800 disabled:text-gray-600 disabled:cursor-not-allowed rounded-xl text-sm font-display font-bold tracking-widest uppercase text-white transition-all duration-200 cursor-pointer"
+							class="px-5 py-2.5 bg-accent hover:bg-gray-100 disabled:bg-gray-800 disabled:text-gray-600 disabled:cursor-not-allowed rounded-xl text-sm font-display font-bold tracking-widest uppercase text-gray-900 transition-all duration-200 cursor-pointer"
 						>
 							Start
 						</button>
