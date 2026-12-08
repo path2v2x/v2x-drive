@@ -450,14 +450,11 @@ class TestPublisherPath:
             [{"object_id": "global-car-7"}],
             {"status": "connected", "objects_tracked": 1},
         )
-        url = publisher.publish_snapshot("global-car-7", b"\xff\xd8jpeg", {"lat": 37.9})
 
         body = json.loads((tmp_path / "api" / "state.json").read_text())
         assert body["objects"] == [{"object_id": "global-car-7"}]
         assert body["bridge_status"]["objects_tracked"] == 1
         assert isinstance(body["updated_at"], str) and body["updated_at"]
-        assert url == "/data/snapshots/global-car-7/latest.jpg"
-        assert (tmp_path / "snapshots" / "global-car-7" / "latest.jpg").read_bytes() == b"\xff\xd8jpeg"
         assert not [p for p in (tmp_path / "api").iterdir() if p.name.startswith(".publish-")]
 
     def test_state_snapshot_uses_producer_timestamp_for_last_updated(self):

@@ -426,29 +426,18 @@ def display_name_from_blueprint(blueprint_id: str) -> str:
 # ── Scenario file I/O ──
 
 BRIDGE_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-APPS_ROOT = os.path.abspath(os.path.join(BRIDGE_ROOT, ".."))
 SCENARIOS_DIR = os.path.join(BRIDGE_ROOT, "scenes")
-LEGACY_SCENARIOS_DIR = os.path.join(APPS_ROOT, "v2x-digital-twin-bridge", "scenes")
 
 
 def _ensure_scenes_dir():
     os.makedirs(SCENARIOS_DIR, exist_ok=True)
 
 
-def _scenario_dirs() -> list[str]:
-    """Search current storage first, then the pre-reorg legacy location."""
-    dirs = [SCENARIOS_DIR]
-    if LEGACY_SCENARIOS_DIR != SCENARIOS_DIR:
-        dirs.append(LEGACY_SCENARIOS_DIR)
-    return dirs
-
-
 def _resolve_scenario_path(filename: str) -> str:
-    """Find a scenario file in the current or legacy storage location."""
-    for base_dir in _scenario_dirs():
-        fpath = os.path.join(base_dir, filename)
-        if os.path.isfile(fpath):
-            return fpath
+    """Find a saved scenario file."""
+    fpath = os.path.join(SCENARIOS_DIR, filename)
+    if os.path.isfile(fpath):
+        return fpath
     raise FileNotFoundError(f"Scenario file not found: {filename}")
 
 
@@ -463,26 +452,21 @@ def _sanitize_name(name: str) -> str:
 def list_scenarios() -> list[dict]:
     """List all saved scenario files."""
     _ensure_scenes_dir()
-    scenarios_by_file: dict[str, dict] = {}
-    for base_dir in _scenario_dirs():
-        if not os.path.isdir(base_dir):
+    scenarios = []
+    for fname in sorted(os.listdir(SCENARIOS_DIR)):
+        if not fname.endswith(".json"):
             continue
-        for fname in sorted(os.listdir(base_dir)):
-            if not fname.endswith(".json") or fname in scenarios_by_file:
-                continue
-            fpath = os.path.join(base_dir, fname)
-            try:
-                with open(fpath) as f:
-                    data = json.load(f)
-                scenarios_by_file[fname] = {
-                    "name": data.get("name", fname.replace(".json", "")),
-                    "file": fname,
-                    "object_count": len(data.get("objects", [])),
-                    "zone_count": len(data.get("zones", [])),
-                }
-            except Exception:
-                continue
-    scenarios = list(scenarios_by_file.values())
+        try:
+            with open(os.path.join(SCENARIOS_DIR, fname)) as f:
+                data = json.load(f)
+            scenarios.append({
+                "name": data.get("name", fname.replace(".json", "")),
+                "file": fname,
+                "object_count": len(data.get("objects", [])),
+                "zone_count": len(data.get("zones", [])),
+            })
+        except Exception:
+            continue
     scenarios.sort(key=lambda scenario: scenario["name"].lower())
     return scenarios
 
@@ -1967,10 +1951,6 @@ class DriveSession:
             except Exception:
                 pass
         return tm, tm.get_port()
-
-    def _build_transform(self, location, rotation):
-        import carla
-        return carla.Transform(location, rotation)
 
     def spawn_dynamic_actor(
         self,

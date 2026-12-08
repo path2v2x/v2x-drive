@@ -27,7 +27,7 @@
 		},
 		{
 			title: 'Architecture',
-			blurb: 'How the pieces fit: this site on AWS, CARLA and perception on the RFS PC, and how to attach SUMO or VOICES.',
+			blurb: 'How the pieces fit: this site, CARLA and perception on the RFS PC, and how to attach SUMO or VOICES.',
 			href: '/architecture',
 			image: '/landing/architecture.webp',
 			external: false,

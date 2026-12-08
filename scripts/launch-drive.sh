@@ -79,7 +79,7 @@ w.get_blueprint_library()
     echo "  CARLA OK"
 else
     echo "  ERROR: CARLA is not running on port $CARLA_PORT."
-    echo "  Start the UE4 Editor manually, then re-run this script."
+    echo "  Start CARLA first (on path-rfs: docker start carla-rr-maps), then re-run this script."
     exit 1
 fi
 

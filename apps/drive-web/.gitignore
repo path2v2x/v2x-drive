@@ -1,8 +1,6 @@
 node_modules/
 .svelte-kit/
 build/
-.amplify/
-amplify_outputs.json
 .env
 .env.*
 !.env.example

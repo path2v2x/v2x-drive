@@ -342,9 +342,6 @@ class V2xHub:
     def vehicle_state(self, key: str) -> Optional[VehicleState]:
         return self._vehicles.get(key)
 
-    def vehicle_states(self) -> Dict[str, VehicleState]:
-        return dict(self._vehicles)
-
     def register_source(self, name: str, source) -> None:
         self._sources[name] = source
 

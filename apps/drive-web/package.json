@@ -16,7 +16,6 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
     "hls.js": "^1.5.18",
-    "lucide-svelte": "^1.0.1",
     "maplibre-gl": "^4.7.1",
     "mermaid": "^11.17.2",
     "terra-draw": "^1.28.4",

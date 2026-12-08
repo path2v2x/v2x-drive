@@ -2,7 +2,7 @@
 Thread-safe registry of tracked V2X objects.
 
 The registry is the single source of truth for what objects exist in the
-scene.  The V2X poller writes into it; the camera scheduler reads from it.
+scene.  The V2X poller writes into it; drive_main publishes it as state.json.
 """
 
 import time
@@ -59,8 +59,6 @@ class TrackedObject:
     carla_location: Optional[carla.Location] = None
     carla_actor_id: Optional[int] = None
     last_seen: float = field(default_factory=time.time)
-    last_captured: float = 0.0
-    capture_count: int = 0
     snapshot_url: Optional[str] = None
     snapshot_timestamp: Optional[str] = None
 
@@ -69,13 +67,12 @@ class ObjectRegistry:
     """Thread-safe store for :class:`TrackedObject` instances.
 
     All public methods acquire the internal lock so the registry can be
-    safely shared between the V2X polling thread and the main capture loop.
+    safely shared between the V2X polling thread and the main thread.
     """
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._objects: Dict[str, TrackedObject] = {}
-        self._pending_destroy: List[int] = []  # CARLA actor IDs to destroy
 
     # ------------------------------------------------------------------
     # Write operations
@@ -175,19 +172,8 @@ class ObjectRegistry:
                 len(self._objects),
             )
 
-    def mark_captured(self, object_id: str) -> None:
-        """Record that a snapshot was just taken for *object_id*."""
-        with self._lock:
-            obj = self._objects.get(object_id)
-            if obj is not None:
-                obj.last_captured = time.time()
-                obj.capture_count += 1
-
     def remove_stale(self, max_age_seconds: float = 300.0) -> int:
         """Remove objects that have not been refreshed recently.
-
-        Any associated CARLA actor IDs are queued for destruction on the
-        main thread (see :meth:`drain_pending_destroy`).
 
         Args:
             max_age_seconds: Maximum time since last V2X update before
@@ -204,23 +190,10 @@ class ObjectRegistry:
                 if obj.last_seen < cutoff
             ]
             for oid in stale_ids:
-                obj = self._objects.pop(oid)
-                if obj.carla_actor_id is not None:
-                    self._pending_destroy.append(obj.carla_actor_id)
+                self._objects.pop(oid)
         if stale_ids:
             logger.info("Removed %d stale objects from registry.", len(stale_ids))
         return len(stale_ids)
-
-    def drain_pending_destroy(self) -> List[int]:
-        """Return and clear the list of CARLA actor IDs pending destruction.
-
-        This should be called from the main thread, which can safely call
-        ``world.get_actor(id).destroy()``.
-        """
-        with self._lock:
-            ids = list(self._pending_destroy)
-            self._pending_destroy.clear()
-        return ids
 
     # ------------------------------------------------------------------
     # Read operations

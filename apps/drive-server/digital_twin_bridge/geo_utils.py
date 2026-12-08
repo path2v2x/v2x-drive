@@ -185,36 +185,3 @@ def carla_to_gps(
     corrected_lat = 2 * origin_lat - geo.latitude
 
     return corrected_lat, geo.longitude
-
-
-def compute_look_at_transform(
-    target_location: carla.Location,
-    offset_distance: float = 8.0,
-    offset_height: float = 4.0,
-) -> carla.Transform:
-    """Compute a camera Transform that looks at a target location.
-
-    The camera is placed ``offset_distance`` metres behind the target
-    along the X-axis and ``offset_height`` metres above it.  Pitch and
-    yaw are computed so the camera looks directly at the target.
-
-    Args:
-        target_location: The world location to look at.
-        offset_distance: Horizontal offset in metres (default 8.0).
-        offset_height: Vertical offset in metres (default 4.0).
-
-    Returns:
-        A :class:`carla.Transform` for the camera.
-    """
-    cam_loc = carla.Location(
-        x=target_location.x - offset_distance,
-        y=target_location.y,
-        z=target_location.z + offset_height,
-    )
-    dx = target_location.x - cam_loc.x
-    dy = target_location.y - cam_loc.y
-    dz = target_location.z - cam_loc.z
-    yaw = math.degrees(math.atan2(dy, dx))
-    pitch = math.degrees(math.atan2(dz, math.sqrt(dx * dx + dy * dy)))
-
-    return carla.Transform(cam_loc, carla.Rotation(pitch=pitch, yaw=yaw))

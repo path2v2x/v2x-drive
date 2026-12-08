@@ -13,7 +13,7 @@ The canonical repository is [`path2v2x/v2x-drive`](https://github.com/path2v2x/v
 | `scripts/deploy.sh` | The one deploy command (see below) |
 | `scripts/ops/nginx` | Tracked nginx vhosts for path-rfs |
 | `scripts/ops/camera-relay` | MediaMTX camera relay, 72 h recording archive, archive guard |
-| `scripts/systemd` | Units for CARLA, the drive server, watchdog, nightly restart |
+| `scripts/systemd` | Units for the drive server, watchdog, nightly restart, firewall, CARLA event logger and archive guard |
 
 ## One host
 
@@ -28,7 +28,7 @@ origin, `https://path2v2x.net` (`www` redirects to the apex;
 | `/camera/` | MediaMTX low-latency HLS, live cameras |
 | `/archive/` | MediaMTX playback server, 72 h (3 day) recording archive |
 | `/detections/` | twin server detection history (72 h SQLite, `path2v2x/v2x-digital-twin`, `:8190`) |
-| `/data/` | files the drive server publishes: `api/state.json`, `api/map-data.json`, snapshots, demo videos |
+| `/data/` | `api/state.json` and `api/map-data.json` from the drive server, and the demo videos |
 
 The site's `static/config.json` is root-relative for that reason and ships with
 the build; there is no per-environment configuration step. Local development
@@ -57,8 +57,9 @@ to CARLA on ports 2000-2002, listens for WebSocket clients on `:8765`, polls
 the twin server's detection history for the dashboard's object registry, and
 publishes `state.json`/`map-data.json` under `/var/www/v2x-drive-data`.
 
-systemd supervises CARLA, the drive server and the drive-link watchdog. The
-tracked restart timer runs the CARLA/drive restart at 04:00 local time.
+systemd supervises the drive server and the drive-link watchdog, and Docker
+restarts the CARLA container (`unless-stopped`). The tracked restart timer
+runs the CARLA/drive restart at 04:00 local time.
 
 ## Video and detections
 

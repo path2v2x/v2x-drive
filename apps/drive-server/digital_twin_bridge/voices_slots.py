@@ -200,9 +200,6 @@ class SlotService:
     def holder(self, role: str) -> Optional[SlotHolder]:
         return self._holders.get(role)
 
-    def held_by(self, by: str) -> List[str]:
-        return [role for role, holder in self._holders.items() if holder.by == by]
-
     # ── state ──
 
     def state_of(self, role: str, actors: list) -> dict:

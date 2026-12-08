@@ -2,9 +2,8 @@
 
 Live J2735 (SAE V2X) messages per vehicle, straight from the VOICES
 Distributed Testing (DT) stack that shares the CARLA world with the drive
-server. The web app lists every vehicle that has a real V2X feed and opens one
-draggable, resizable window per vehicle that streams its messages (Basic
-Safety Messages first; any other J2735 type is shown by name and size).
+server. The web app lists every vehicle that has a real V2X feed and shows
+what each one sends and hears (see "The vehicle perspective" below).
 
 Only vehicles that really publish are listed: the scenario vehicles our DT
 adapter owns (PATH-M-1, PATH-BG-1..5), the other organizations' vehicles that
@@ -144,41 +143,19 @@ distance is measured between the CARLA actors (for ghosts that is the position t
 adapter set from the sender's BSM), so it is the ground truth at the moment of the
 snapshot. Snapshots are pushed twice a second.
 
-## Using it (scripts)
-
-* Lobby: **V2X MESSAGE VIEWER**. Driving: **V2X** in the bottom-left bar.
-  Both toggle the floating vehicle list; it works with or without a drive
-  session.
-* The list header shows the feed health: `stream` (JSON streamer connected,
-  records/s), `udp` (datagrams/s), `decoder ok|missing`, the scenario name.
-  Rows show the feed dot (green TENA, amber UDP, grey stale), rate, org badge
-  and an `ERV`/`LIGHTS` badge for emergency vehicles. A sender that goes
-  silent stays listed as `stale` for a minute and then drops out unless its
-  CARLA actor is still a scenario vehicle in this world. Tick a vehicle to open
-  its window; **open all** opens a whole group.
-* A stream window shows the latest BSM summary (id, speed, heading, lights,
-  position), then the rows (time received, type, one-line summary). Click a
-  row to expand the decoded body (compact mode asks the server to decode that
-  frame once). **Pause/Resume**, **Clear**, **Raw** (hex under each row),
-  **Full** (every row carries the decoded body), a type filter and **.jsonl**
-  (download the 200 buffered rows).
-* Drag by the title bar, resize at the bottom-right corner; positions persist
-  per window in `localStorage` (`v2x-window:<id>`). **Esc** closes the
-  topmost window before it ends a drive session. Windows close when the
-  socket drops.
-
 ## Verification
 
 * Server: `cd apps/drive-server && python -m pytest` (`test_v2x_codec`
   decodes golden frames recorded from the VOICES network, `test_v2x_feed`,
-  `test_scenario_roster`, `test_v2x_registry`, `test_v2x_viewer`). Fixtures in
+  `test_scenario_roster`, `test_v2x_registry`, `test_v2x_viewer`,
+  `test_v2x_perspective`). Fixtures in
   `tests/fixtures/v2x/` (`*.hex` BSM frames, `streamer_sample.raw` 11 JSON
   streamer records).
 * Web: `cd apps/drive-web && npm run check && npm test`
-  (`v2x-viewer-protocol`, `window-manager`, `v2x-format`, `FloatingWindow`,
-  `V2xVehicleListPanel`, `V2xStreamWindow`).
+  (`v2x-perspective`, `v2x-format`, `v2x-messages`, `v2x-messages-panel`,
+  `V2xVehiclePanel`).
 * On path-rfs: start a DT session, `bash ~/sumo-bg-demo.sh 300` for background
-  traffic, open the viewer: PATH-M-1 (ambulance, `ERV`) and PATH-BG-1..5 at
+  traffic, open the V2X block on `/drive`: PATH-M-1 (ambulance, `ERV`) and PATH-BG-1..5 at
   ~10 Hz over TENA; Ctrl+L in the DT manual control flips the siren/lights
   flags in PATH-M-1's rows; stopping the demo turns the rows stale and the
   list shrinks. Restart `v2x-drive` and watch the keeper bring the streamer

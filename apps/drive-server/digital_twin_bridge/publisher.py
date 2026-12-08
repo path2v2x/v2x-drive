@@ -1,11 +1,10 @@
 """
-Local publisher -- writes state.json, map data and object snapshots to the
-directory nginx serves at the site's data base URL (``/data`` by default).
+Local publisher -- writes state.json and map data to the directory nginx
+serves at the site's data base URL (``/data`` by default).
 
 The web dashboard polls ``api/state.json``; the map overlay reads
-``api/map-data.json``; snapshot URLs point at ``snapshots/<id>/latest.jpg``.
-Files are written atomically (temp file + rename) so readers never see a
-partial JSON document.
+``api/map-data.json``.  Files are written atomically (temp file + rename) so
+readers never see a partial JSON document.
 """
 
 import json
@@ -45,26 +44,9 @@ class StatePublisher:
         self._root = config.PUBLISH_DIR
         self._base_url = config.PUBLISH_BASE_URL.rstrip("/")
         os.makedirs(os.path.join(self._root, "api"), exist_ok=True)
-        os.makedirs(os.path.join(self._root, "snapshots"), exist_ok=True)
 
     def describe(self) -> str:
         return f"{self._root} (served at {self._base_url}/)"
-
-    def publish_snapshot(
-        self,
-        object_id: str,
-        jpeg_bytes: bytes,
-        metadata: Dict[str, str],
-    ) -> str:
-        """Write a JPEG snapshot and return the URL stored in state.json."""
-        safe_id = object_id.replace("/", "_").replace("..", "_")
-        relative = f"snapshots/{safe_id}/latest.jpg"
-        _write_atomic(os.path.join(self._root, relative), jpeg_bytes)
-        _write_atomic(
-            os.path.join(self._root, f"snapshots/{safe_id}/latest.json"),
-            json.dumps({k: str(v) for k, v in metadata.items()}).encode(),
-        )
-        return f"{self._base_url}/{relative}"
 
     def publish_state(
         self,

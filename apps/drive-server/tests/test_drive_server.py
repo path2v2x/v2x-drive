@@ -408,88 +408,34 @@ class TestDriveServerMessageHandling:
 
 
 @pytest.mark.unit
-class TestScenarioStorageCompatibility:
-    """Scenario file storage should remain compatible across repo moves."""
+class TestScenarioStorage:
+    """Saved scenarios live in apps/drive-server/scenes."""
 
-    def test_list_scenarios_includes_legacy_directory(self, tmp_path, monkeypatch):
-        """Legacy pre-reorg scenarios should still appear in the picker."""
+    def test_list_scenarios_reads_the_scenes_folder(self, tmp_path, monkeypatch):
         from digital_twin_bridge import drive_server
 
-        current_dir = tmp_path / "bridge" / "scenes"
-        legacy_dir = tmp_path / "v2x-digital-twin-bridge" / "scenes"
-        current_dir.mkdir(parents=True)
-        legacy_dir.mkdir(parents=True)
-
-        (legacy_dir / "legacy_scene.json").write_text(json.dumps({
-            "name": "Legacy Scene",
+        scenes = tmp_path / "scenes"
+        scenes.mkdir()
+        (scenes / "b.json").write_text(json.dumps({
+            "name": "Beta",
             "objects": [{"blueprint": "static.prop.trafficcone01"}],
         }))
+        (scenes / "a.json").write_text(json.dumps({"name": "alpha", "objects": [], "zones": [{}]}))
+        (scenes / "broken.json").write_text("{not json")
+        (scenes / "notes.txt").write_text("not a scenario")
+        monkeypatch.setattr(drive_server, "SCENARIOS_DIR", os.fspath(scenes))
 
-        monkeypatch.setattr(drive_server, "SCENARIOS_DIR", os.fspath(current_dir))
-        monkeypatch.setattr(drive_server, "LEGACY_SCENARIOS_DIR", os.fspath(legacy_dir))
+        assert drive_server.list_scenarios() == [
+            {"name": "alpha", "file": "a.json", "object_count": 0, "zone_count": 1},
+            {"name": "Beta", "file": "b.json", "object_count": 1, "zone_count": 0},
+        ]
 
-        scenarios = drive_server.list_scenarios()
-
-        assert scenarios == [{
-            "name": "Legacy Scene",
-            "file": "legacy_scene.json",
-            "object_count": 1,
-            "zone_count": 0,
-        }]
-
-    def test_load_scenario_falls_back_to_legacy_directory(self, tmp_path, monkeypatch):
-        """Loading should work even when the scenario only exists at the old path."""
+    def test_load_scenario_reports_a_missing_file(self, tmp_path, monkeypatch):
         from digital_twin_bridge import drive_server
 
-        current_dir = tmp_path / "bridge" / "scenes"
-        legacy_dir = tmp_path / "v2x-digital-twin-bridge" / "scenes"
-        current_dir.mkdir(parents=True)
-        legacy_dir.mkdir(parents=True)
-
-        payload = {
-            "name": "Legacy Scene",
-            "objects": [{"blueprint": "static.prop.trafficwarning", "pos": [1, 2, 3], "yaw": 45}],
-        }
-        (legacy_dir / "legacy_scene.json").write_text(json.dumps(payload))
-
-        monkeypatch.setattr(drive_server, "SCENARIOS_DIR", os.fspath(current_dir))
-        monkeypatch.setattr(drive_server, "LEGACY_SCENARIOS_DIR", os.fspath(legacy_dir))
-
-        scenario = drive_server.load_scenario("legacy_scene.json")
-
-        assert scenario == payload
-
-    def test_current_directory_wins_when_duplicate_filenames_exist(self, tmp_path, monkeypatch):
-        """Current scenarios should take precedence over legacy copies with the same filename."""
-        from digital_twin_bridge import drive_server
-
-        current_dir = tmp_path / "bridge" / "scenes"
-        legacy_dir = tmp_path / "v2x-digital-twin-bridge" / "scenes"
-        current_dir.mkdir(parents=True)
-        legacy_dir.mkdir(parents=True)
-
-        (current_dir / "shared_scene.json").write_text(json.dumps({
-            "name": "Current Scene",
-            "objects": [{"blueprint": "vehicle.tesla.model3"}],
-        }))
-        (legacy_dir / "shared_scene.json").write_text(json.dumps({
-            "name": "Legacy Scene",
-            "objects": [],
-        }))
-
-        monkeypatch.setattr(drive_server, "SCENARIOS_DIR", os.fspath(current_dir))
-        monkeypatch.setattr(drive_server, "LEGACY_SCENARIOS_DIR", os.fspath(legacy_dir))
-
-        scenarios = drive_server.list_scenarios()
-        scenario = drive_server.load_scenario("shared_scene.json")
-
-        assert scenarios == [{
-            "name": "Current Scene",
-            "file": "shared_scene.json",
-            "object_count": 1,
-            "zone_count": 0,
-        }]
-        assert scenario["name"] == "Current Scene"
+        monkeypatch.setattr(drive_server, "SCENARIOS_DIR", os.fspath(tmp_path))
+        with pytest.raises(FileNotFoundError):
+            drive_server.load_scenario("missing.json")
 
 
 @pytest.mark.unit
@@ -502,7 +448,6 @@ class TestScenarioZonePersistence:
         scenes = tmp_path / "scenes"
         scenes.mkdir()
         monkeypatch.setattr(drive_server, "SCENARIOS_DIR", os.fspath(scenes))
-        monkeypatch.setattr(drive_server, "LEGACY_SCENARIOS_DIR", os.fspath(scenes))
 
         zones = [{
             "id": "z1",
@@ -532,7 +477,6 @@ class TestScenarioZonePersistence:
         scenes = tmp_path / "scenes"
         scenes.mkdir()
         monkeypatch.setattr(drive_server, "SCENARIOS_DIR", os.fspath(scenes))
-        monkeypatch.setattr(drive_server, "LEGACY_SCENARIOS_DIR", os.fspath(scenes))
 
         result = drive_server.save_scenario(
             name="Objects Only",
@@ -550,7 +494,6 @@ class TestScenarioZonePersistence:
         scenes = tmp_path / "scenes"
         scenes.mkdir()
         monkeypatch.setattr(drive_server, "SCENARIOS_DIR", os.fspath(scenes))
-        monkeypatch.setattr(drive_server, "LEGACY_SCENARIOS_DIR", os.fspath(scenes))
 
         zones = [{"id": "z1", "name": "Z", "message": "", "signal_type": "info",
                   "polygon": [[0, 0], [1, 0], [1, 1]], "color": "#3b82f6"}]

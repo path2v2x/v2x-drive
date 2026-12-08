@@ -1205,8 +1205,6 @@
 		</div>
 	{/if}
 
-	<!-- V2X message viewer: floating vehicle list + per-vehicle message windows (any session state) -->
-
 	{#if showZoneEditor}
 		<V2xZoneEditor onclose={() => { showZoneEditor = false; }} />
 	{/if}

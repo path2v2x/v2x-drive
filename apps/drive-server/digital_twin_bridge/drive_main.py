@@ -106,7 +106,7 @@ def build_state_snapshot(
     Registry timestamps describe when each detection was actually refreshed;
     they must not be replaced with the publisher's current time, which made
     stale detections appear live.  This registry is metadata-only in drive
-    mode and does not authorize PropSpawner or road-cone creation.
+    mode: nothing spawns props or road cones from it.
     """
     published_at = time.time() if now is None else now
     state_objects = []
@@ -392,7 +392,7 @@ async def main():
                         voices_roles=config.voices_roles, keep_voices=config.keep_voices_ego)
 
     # ── V2X state registry: metadata polling only, no boot-time props ──
-    # PropSpawner remains intentionally absent.  The registry keeps state.json
+    # Nothing spawns props from it.  The registry keeps state.json
     # truthful and current, while the poller receives no CARLA map and therefore
     # cannot resolve/spawn the road cones that disrupted drive scenarios.
     registry = ObjectRegistry()

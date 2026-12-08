@@ -48,9 +48,6 @@ def make_agent(vehicle, carla_map, grp, target_speed_mps: float = 8.0, offset_m:
             self._offset = float(offset)
             self._local_planner.set_offset(float(offset))
 
-        def lateral_offset(self) -> float:
-            return self._offset
-
         def set_target_speed_mps(self, v: float) -> None:
             self.set_target_speed(max(0.0, float(v)) * 3.6)
 

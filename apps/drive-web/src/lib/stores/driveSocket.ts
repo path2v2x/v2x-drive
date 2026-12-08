@@ -985,10 +985,6 @@ export function requestV2xSignals(): void {
 	send({ type: 'list_v2x_signals' });
 }
 
-export function dismissV2xAlert(alertId: number): void {
-	v2xAlerts.update(list => list.filter(a => a.id !== alertId));
-}
-
 // ── Weather Actions ──
 
 export function setWeather(params: Record<string, number>): void {

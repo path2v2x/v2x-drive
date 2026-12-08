@@ -1,4 +1,4 @@
-import { writable, derived } from 'svelte/store';
+import { writable } from 'svelte/store';
 import type { TrackedObject, BridgeStatus } from '$lib/types';
 import { producerEpochMs } from '$lib/producer-time';
 
@@ -151,13 +151,6 @@ function createObjectsStore() {
 export const objects = createObjectsStore();
 
 /**
- * Derived store: array of all tracked objects sorted by object_id.
- */
-export const objectList = derived(objects, ($objects) =>
-	Array.from($objects.values()).sort((a, b) => a.object_id.localeCompare(b.object_id))
-);
-
-/**
  * Bridge / system status store.
  */
 export const bridgeStatus = writable<BridgeStatus>({
@@ -168,44 +161,3 @@ export const bridgeStatus = writable<BridgeStatus>({
 	last_heartbeat: null,
 	updated_at: null
 });
-
-/**
- * Currently selected object ID (for detail panel).
- */
-export const selectedObjectId = writable<string | null>(null);
-
-/**
- * Derived: the full TrackedObject for the currently selected ID, or null.
- */
-export const selectedObject = derived(
-	[objects, selectedObjectId],
-	([$objects, $selectedId]) => {
-		if ($selectedId === null) return null;
-		return $objects.get($selectedId) ?? null;
-	}
-);
-
-/**
- * Helper: update an object from an incoming WebSocket payload.
- */
-export function updateObject(obj: TrackedObject): void {
-	objects.upsert(obj);
-}
-
-/**
- * Helper: remove an object by ID.
- */
-export function removeObject(id: string): void {
-	objects.remove(id);
-}
-
-/**
- * Helper: update snapshot on an object.
- */
-export function updateSnapshot(
-	objectId: string,
-	snapshotUrl: string,
-	snapshotTimestamp: string
-): void {
-	objects.updateSnapshot(objectId, snapshotUrl, snapshotTimestamp);
-}

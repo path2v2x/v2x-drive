@@ -22,8 +22,6 @@ drive-server-install: ## Install drive server Python dependencies
 drive-server-dry-run: ## Run the drive server without CARLA
 	cd apps/drive-server && python -m digital_twin_bridge.drive_main --dry-run
 
-# ── Deployment ──
-
 # ── Launch (GPU server) ──
 
 launch-drive: ## Start drive server (requires CARLA running)

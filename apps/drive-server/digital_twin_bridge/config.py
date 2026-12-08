@@ -42,16 +42,6 @@ class Config:
     # DTB_SCENE_PLACEHOLDER_PROPS=1 brings the signs back.
     SCENE_PLACEHOLDER_PROPS: bool = False
 
-    # Camera settings
-    NUM_CAMERAS: int = 4
-    CAM_IMAGE_WIDTH: int = 1920
-    CAM_IMAGE_HEIGHT: int = 1080
-    JPEG_QUALITY: int = 92
-    CAM_OFFSET_DISTANCE: float = 8.0
-    CAM_OFFSET_HEIGHT: float = 4.0
-    SETTLE_TICKS: int = 2
-    CAPTURE_INTERVAL: float = 30.0  # seconds between capture cycles
-
     # Dashboard data publishing (served by nginx at PUBLISH_BASE_URL)
     PUBLISH_DIR: str = "/var/www/v2x-drive-data"
     PUBLISH_BASE_URL: str = "/data"
@@ -62,9 +52,6 @@ class Config:
     # Drive server settings
     WS_PORT: int = 8765
     WS_MAX_MESSAGE_BYTES: int = 16 * 1024 * 1024
-    VEHICLE_BLUEPRINT: str = "vehicle.tesla.model3"
-    WEBRTC_PORT: int = 8766
-    SESSION_DIR: str = "sessions/"
 
     # Legacy HIL/test WebSocket. Disabled by default and requires a bearer
     # token when explicitly enabled; it shares no implicit trust with /drive.

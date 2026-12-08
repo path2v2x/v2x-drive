@@ -22,12 +22,6 @@ export interface BridgeStatus {
 	updated_at: string | null;
 }
 
-export interface SnapshotHistoryEntry {
-	url: string;
-	timestamp: string;
-	object_id: string;
-}
-
 // ── Twin server detection history (72 h SQLite on path-rfs) ──
 
 /** One raw per-camera detection from `GET /detections/history`. */
@@ -80,8 +74,6 @@ export interface DemoVideo {
 	sizeBytes: number;
 	lastModified: string | null;
 }
-
-export type FreshnessLevel = 'fresh' | 'stale' | 'old';
 
 // ── Drive Mode Types ──
 

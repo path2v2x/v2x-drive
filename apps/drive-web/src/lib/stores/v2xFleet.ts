@@ -11,9 +11,8 @@
  *                                            <- v2x_vehicle_event (pushed to every client)
  */
 
-import { get, writable } from 'svelte/store';
+import { writable } from 'svelte/store';
 import {
-	lastError,
 	registerDisconnectHook,
 	registerDriveMessageHandler,
 	sendDriveMessage,
@@ -233,8 +232,4 @@ export function stateTone(state: string): 'calm' | 'alert' | 'yield' | 'stopped'
 		default:
 			return 'erv';
 	}
-}
-
-export function fleetErrorIfAny(): string | null {
-	return get(lastError);
 }

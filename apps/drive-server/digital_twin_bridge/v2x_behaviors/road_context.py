@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import List, Optional, Tuple
+from typing import Optional, Tuple
 
 from digital_twin_bridge.v2x_behaviors.geometry import INF
 
@@ -40,11 +40,6 @@ def same_road_same_direction(a, b) -> bool:
 def along_track(wp) -> float:
     """A coordinate that increases in the lane's driving direction (OpenDRIVE s)."""
     return -wp.s if wp.lane_id > 0 else wp.s
-
-
-def along_gap(a, b) -> float:
-    """How far ahead ``b`` is of ``a`` along the road (both on the same road and direction)."""
-    return along_track(b) - along_track(a)
 
 
 def count_same_direction_lanes(wp) -> int:
@@ -131,23 +126,6 @@ def junction_control(wp, dist_m: float) -> str:
     if "signal" in kinds:
         return "signal"
     return "none"
-
-
-def lane_polyline_ahead(wp, length_m: float, step: float = 2.0) -> List[Tuple[float, float]]:
-    pts = [(wp.transform.location.x, wp.transform.location.y)]
-    cur = wp
-    dist = 0.0
-    while dist < length_m:
-        try:
-            nxt = cur.next(step)
-        except Exception:
-            break
-        if not nxt:
-            break
-        cur = nxt[0]
-        dist += step
-        pts.append((cur.transform.location.x, cur.transform.location.y))
-    return pts
 
 
 @dataclass

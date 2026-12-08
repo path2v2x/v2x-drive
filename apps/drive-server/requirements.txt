@@ -1,6 +1,5 @@
 numpy
 Pillow
-opencv-python-headless
 requests
 websockets
 pytest
