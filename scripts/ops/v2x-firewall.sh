@@ -13,6 +13,11 @@ if [ -n "$EXT4" ]; then
         iptables -I INPUT -i "$EXT4" -p tcp --dport 8765 -m conntrack --ctstate NEW -j DROP
     iptables -C INPUT -i "$EXT4" -p tcp -m multiport --dports 5199,8190,8554,8865,8888 -m conntrack --ctstate NEW -j DROP 2>/dev/null || \
         iptables -I INPUT -i "$EXT4" -p tcp -m multiport --dports 5199,8190,8554,8865,8888 -m conntrack --ctstate NEW -j DROP
+    # Sunshine (Moonlight game streaming) stays reachable over Tailscale/LAN only
+    iptables -C INPUT -i "$EXT4" -p tcp -m multiport --dports 47984,47989,47990,48010 -m conntrack --ctstate NEW -j DROP 2>/dev/null || \
+        iptables -I INPUT -i "$EXT4" -p tcp -m multiport --dports 47984,47989,47990,48010 -m conntrack --ctstate NEW -j DROP
+    iptables -C INPUT -i "$EXT4" -p udp -m multiport --dports 47998:48000,48010 -j DROP 2>/dev/null || \
+        iptables -I INPUT -i "$EXT4" -p udp -m multiport --dports 47998:48000,48010 -j DROP
     echo "v2x-firewall: IPv4 rules active on $EXT4"
 fi
 
@@ -26,5 +31,10 @@ if [ -n "$EXT6" ]; then
         ip6tables -I INPUT -i "$EXT6" -p tcp --dport 8765 -m conntrack --ctstate NEW -j DROP
     ip6tables -C INPUT -i "$EXT6" -p tcp -m multiport --dports 5199,8190,8554,8865,8888 -m conntrack --ctstate NEW -j DROP 2>/dev/null || \
         ip6tables -I INPUT -i "$EXT6" -p tcp -m multiport --dports 5199,8190,8554,8865,8888 -m conntrack --ctstate NEW -j DROP
+    # Sunshine (Moonlight game streaming) stays reachable over Tailscale/LAN only
+    ip6tables -C INPUT -i "$EXT6" -p tcp -m multiport --dports 47984,47989,47990,48010 -m conntrack --ctstate NEW -j DROP 2>/dev/null || \
+        ip6tables -I INPUT -i "$EXT6" -p tcp -m multiport --dports 47984,47989,47990,48010 -m conntrack --ctstate NEW -j DROP
+    ip6tables -C INPUT -i "$EXT6" -p udp -m multiport --dports 47998:48000,48010 -j DROP 2>/dev/null || \
+        ip6tables -I INPUT -i "$EXT6" -p udp -m multiport --dports 47998:48000,48010 -j DROP
     echo "v2x-firewall: IPv6 rules active on $EXT6"
 fi
