@@ -89,6 +89,10 @@
 	import V2xVehiclePanel from '$lib/components/V2xVehiclePanel.svelte';
 	import CameraSettingsPanel from '$lib/components/CameraSettingsPanel.svelte';
 	import ScenarioPicker from '$lib/components/ScenarioPicker.svelte';
+	import DriveLobby from '$lib/components/DriveLobby.svelte';
+	import LoadingScreen from '$lib/components/LoadingScreen.svelte';
+	import KeyHints from '$lib/components/KeyHints.svelte';
+	import { DRIVING_KEYS } from '$lib/driveKeys';
 	import { checkZoneProximity, resetZoneProximity, clearZones } from '$lib/stores/v2xZones';
 	import { v2xZones } from '$lib/stores/v2xZones';
 	import { checkActorGeofenceProximity, resetActorGeofenceProximity } from '$lib/stores/actorGeofences';
@@ -302,6 +306,22 @@
 	let wheelReady = $derived(inputMode === 'keyboard' || isCalibrated);
 	let error = $derived($lastError);
 	let canSwitchMap = $derived(driveState === 'idle' || driveState === 'connecting');
+
+	// The browser's default car (vehicle.tesla.model3) is not in every CARLA build: start on one the server has.
+	$effect(() => {
+		if (vehicles.length > 0 && !vehicles.some((v) => v.id === selectedVehicle)) {
+			selectedVehicle = (vehicles.find((v) => v.id === 'vehicle.lincoln.mkz') ?? vehicles[0]).id;
+		}
+	});
+
+	// The main keys float over the road when a keyboard drive starts, until the first drive key or 8 s.
+	let showKeyHints = $state(false);
+	$effect(() => {
+		if (driveState !== 'driving' || inputMode !== 'keyboard') return;
+		showKeyHints = true;
+		const timer = setTimeout(() => { showKeyHints = false; }, 8000);
+		return () => { clearTimeout(timer); showKeyHints = false; };
+	});
 
 	$effect(() => {
 		if ($sessionState === 'driving') {
@@ -650,6 +670,7 @@
 
 	function handleKeydown(e: KeyboardEvent) {
 		if (isTypingTarget(e.target)) return;
+		if (showKeyHints && driveState === 'driving' && DRIVING_KEYS.has(e.key)) showKeyHints = false;
 		if (e.key === 'Tab' && driveState === 'driving') {
 			e.preventDefault(); // cycle the camera: chase -> hood -> bird -> free
 			const order: CameraView[] = ['chase', 'hood', 'bird', 'free'];
@@ -708,16 +729,16 @@
 {/if}
 
 <div class="h-screen w-screen bg-black relative overflow-hidden" style="--hud-w: {driveState === 'driving' ? hudWidth : '0px'}; --rail-w: {driveState === 'driving' ? railWidth : '0px'}">
-	<!-- Lobby: top-left corner (nothing else lives there). Driving HUD: the
-	     top-left is the map toggle, so the link moves to the top-center pill. -->
-	<a
-		href="/"
-		class={`absolute z-[70] rounded-full border border-gray-700/70 bg-gray-900/90 px-4 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-gray-300 uppercase backdrop-blur transition hover:text-white ${
-			driveState === 'idle' || driveState === 'connecting' ? 'top-4 left-4' : 'top-3 left-1/2 -translate-x-1/2'
-		}`}
-	>
-		&larr; Home
-	</a>
+	<!-- The start screen draws its own Home link. Driving HUD: the top-left is the map toggle,
+	     so the link sits in the top-center pill. -->
+	{#if driveState !== 'idle' && driveState !== 'connecting'}
+		<a
+			href="/"
+			class="absolute z-[70] top-3 left-1/2 -translate-x-1/2 rounded-full border border-gray-700/70 bg-gray-900/90 px-4 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-gray-300 uppercase backdrop-blur transition hover:text-white"
+		>
+			&larr; Home
+		</a>
+	{/if}
 	{#if $egoVoicesRole && driveState !== 'idle' && driveState !== 'connecting'}
 		<div
 			class="absolute z-[70] top-3 left-1/2 translate-x-16 rounded-full border border-rose-700/60 bg-gray-900/90 px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-rose-200 uppercase"
@@ -729,297 +750,43 @@
 	{/if}
 
 	{#if driveState === 'idle' || driveState === 'connecting'}
-		<div class="absolute inset-0 flex items-center justify-center bg-gray-950">
-			<!-- Subtle radial glow behind card -->
-			<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-				<div class="w-[600px] h-[600px] rounded-full bg-accent/5 blur-[120px]"></div>
-			</div>
-
-			<div class="relative w-[420px] p-8 bg-gray-900/80 backdrop-blur-xl rounded-2xl border border-gray-800/60 text-center shadow-2xl shadow-black/50">
-				{#if !connected}
-					<div class="py-12">
-						<!-- Pulsing ring loader -->
-						<div class="relative w-16 h-16 mx-auto mb-5">
-							<div class="absolute inset-0 border-2 border-accent/30 rounded-full animate-ping"></div>
-							<div class="absolute inset-0 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
-							<div class="absolute inset-2 border border-gray-700 rounded-full"></div>
-						</div>
-						<p class="font-body text-sm text-gray-400 tracking-wide">CONNECTING TO DRIVE SERVER</p>
-						<div class="mt-3 flex justify-center gap-1">
-							<div class="w-1 h-1 bg-accent/60 rounded-full animate-pulse"></div>
-							<div class="w-1 h-1 bg-accent/60 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
-							<div class="w-1 h-1 bg-accent/60 rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
-						</div>
-					</div>
-				{:else}
-					<!-- Title -->
-					<div class="mb-6">
-						<h2 class="font-display text-2xl font-bold text-white tracking-widest uppercase">V2X Drive</h2>
-						<div class="mt-1.5 mx-auto w-12 h-0.5 bg-accent rounded-full"></div>
-						<p class="mt-2 font-body text-xs text-gray-500 tracking-wider uppercase">CARLA Simulation</p>
-					</div>
-
-					<!-- Mode: drive a car here, or fly the editor camera on its own page -->
-					<div class="mb-5">
-						<p class="block text-left text-[10px] font-body text-gray-600 tracking-widest uppercase mb-1.5">Mode</p>
-						<div class="flex bg-gray-800/50 rounded-xl p-1 border border-gray-800">
-							<button type="button" aria-pressed="true"
-								class="flex-1 px-3 py-2 rounded-lg text-xs font-body tracking-wider bg-gray-700 text-white shadow-sm cursor-default">
-								DRIVING
-							</button>
-							<a href="/editor" data-testid="mode-editor"
-								class="flex-1 px-3 py-2 rounded-lg text-xs font-body tracking-wider text-center text-gray-500 hover:text-gray-300 transition-all duration-200"
-								title="A free camera over the world with an outliner of every actor; nothing drives">
-								EDITOR
-							</a>
-						</div>
-						{#if pendingSpawn}
-							<p class="mt-1.5 text-left text-[10px] font-body text-gray-500" data-testid="pending-spawn">
-								Starts near the editor camera ({pendingSpawn.x.toFixed(0)}, {pendingSpawn.y.toFixed(0)}).
-								<button type="button" class="underline cursor-pointer" onclick={() => { pendingSpawn = null; }}>forget</button>
-							</p>
-						{/if}
-					</div>
-
-					<!-- Input mode toggle -->
-					<div class="mb-5">
-						<p class="block text-left text-[10px] font-body text-gray-600 tracking-widest uppercase mb-1.5">Input</p>
-						<div class="flex gap-2">
-							<button onclick={() => setInputMode('keyboard')}
-								class="flex-1 group relative px-4 py-3 rounded-xl text-sm font-body tracking-wide transition-all duration-200 cursor-pointer
-								{inputMode === 'keyboard'
-									? 'bg-gray-800 text-white border border-accent/50 shadow-[0_0_15px_rgba(220,38,38,0.15)]'
-									: 'bg-gray-800/50 text-gray-500 border border-gray-800 hover:border-gray-700 hover:text-gray-300'}">
-								<!-- Keyboard icon -->
-								<svg class="w-5 h-5 mx-auto mb-1.5 {inputMode === 'keyboard' ? 'text-accent' : 'text-gray-600 group-hover:text-gray-400'} transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-									<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
-								</svg>
-								KEYBOARD
-							</button>
-							<div
-								class="flex-1 group relative px-4 py-3 rounded-xl text-sm font-body tracking-wide transition-all duration-200 cursor-pointer
-								{inputMode === 'wheel'
-									? 'bg-gray-800 text-white border border-accent/50 shadow-[0_0_15px_rgba(220,38,38,0.15)]'
-									: 'bg-gray-800/50 text-gray-500 border border-gray-800 hover:border-gray-700 hover:text-gray-300'}
-								{!gamepad ? 'opacity-40' : ''}">
-								<button type="button" onclick={() => setInputMode('wheel')} class="w-full cursor-pointer">
-									<!-- Wheel icon -->
-									<svg class="w-5 h-5 mx-auto mb-1.5 {inputMode === 'wheel' ? 'text-accent' : 'text-gray-600 group-hover:text-gray-400'} transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-										<circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3" /><path d="M12 3v6M12 15v6M3 12h6M15 12h6" />
-									</svg>
-									WHEEL {gamepad ? '' : '(N/A)'}
-								</button>
-								{#if inputMode === 'wheel' && gamepad}
-									<button type="button" onclick={() => { showCalibration = true; }}
-										class="absolute -top-1 -right-1 w-5 h-5 bg-gray-700 hover:bg-gray-600 rounded-full flex items-center justify-center cursor-pointer transition-colors"
-										title="Calibrate">
-										<svg class="w-3 h-3 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-											<path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-											<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-										</svg>
-									</button>
-								{/if}
-							</div>
-						</div>
-					</div>
-
-
-					<!-- Vehicle picker -->
-					<div class="mb-3">
-						<p class="block text-left text-[10px] font-body text-gray-600 tracking-widest uppercase mb-1.5">Map</p>
-						<div class="flex bg-gray-800/50 rounded-xl p-1 border border-gray-800">
-							{#each maps as map}
-								<button
-									onclick={() => handleMapSwitch(map.id)}
-									disabled={$mapSwitching || !canSwitchMap}
-									aria-pressed={selectedMap === map.id}
-									class="flex-1 px-3 py-2 rounded-lg text-xs font-body tracking-wider transition-all duration-200 cursor-pointer disabled:cursor-wait disabled:opacity-60
-									{selectedMap === map.id
-										? 'bg-gray-700 text-white shadow-sm'
-										: 'text-gray-500 hover:text-gray-300'}">
-									{map.label.toUpperCase()}
-								</button>
-							{/each}
-						</div>
-					</div>
-
-					<!-- Vehicle picker -->
-					<div class="mb-3">
-						<p class="block text-left text-[10px] font-body text-gray-600 tracking-widest uppercase mb-1.5">Vehicle</p>
-						{#if vehicles.length > 0}
-							<div class="relative">
-								<select
-									bind:value={selectedVehicle}
-									class="w-full px-4 py-2.5 bg-gray-800/50 border border-gray-800 rounded-xl text-sm font-body text-white focus:outline-none focus:border-accent/50 focus:shadow-[0_0_10px_rgba(220,38,38,0.1)] appearance-none cursor-pointer transition-all duration-200"
-								>
-									{#each vehicles as v}
-										<option value={v.id}>
-											{v.name}{v.wheels === 2 ? ' (bike)' : ''}
-										</option>
-									{/each}
-								</select>
-								<svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-									<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-								</svg>
-							</div>
-						{:else}
-							<div class="px-4 py-2.5 bg-gray-800/50 border border-gray-800 rounded-xl text-sm font-body text-gray-600 text-center">
-								<span class="inline-block w-3 h-3 border border-gray-600 border-t-transparent rounded-full animate-spin mr-2 align-middle"></span>
-								Loading vehicles...
-							</div>
-						{/if}
-					</div>
-
-					<!-- VOICES slot -->
-					<div class="mb-3">
-						<p class="block text-left text-[10px] font-body text-gray-600 tracking-widest uppercase mb-1.5">VOICES</p>
-						{#if $voicesSlotsInfo.available}
-							<div class="flex gap-2">
-								<button type="button" onclick={() => { voicesEnabled = !voicesEnabled; }} aria-pressed={voicesEnabled}
-									data-testid="voices-toggle"
-									class="px-3 py-2 rounded-xl text-xs font-body tracking-wider transition-all duration-200 cursor-pointer border
-									{voicesEnabled
-										? 'bg-gray-800 text-white border-accent/50 shadow-[0_0_15px_rgba(220,38,38,0.15)]'
-										: 'bg-gray-800/50 text-gray-500 border-gray-800 hover:border-gray-700 hover:text-gray-300'}">
-									{voicesEnabled ? 'PUBLISH' : 'LOCAL'}
-								</button>
-								<div class="relative flex-1">
-									<select bind:value={voicesSlot} disabled={!voicesEnabled} aria-label="VOICES slot" data-testid="voices-slot"
-										class="w-full px-4 py-2 bg-gray-800/50 border border-gray-800 rounded-xl text-sm font-body text-white focus:outline-none focus:border-accent/50 appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-										{#each $voicesSlots as s (s.name)}
-											<option value={s.name} disabled={s.state === 'taken' || s.state === 'session' || s.state === 'fleet'}>
-												{s.name} · {voicesSlotLabel(s)}
-											</option>
-										{/each}
-									</select>
-									<svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-										<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-									</svg>
-								</div>
-							</div>
-							<p class="mt-1.5 text-left text-[10px] font-body leading-snug {voicesBlocked ? 'text-amber-400' : 'text-gray-500'}" data-testid="voices-hint">{voicesHint}</p>
-						{:else}
-							<div class="px-4 py-2.5 bg-gray-800/50 border border-gray-800 rounded-xl text-xs font-body text-gray-600 text-left">
-								No scenario slots: the DT scenario file is not available to this server.
-							</div>
-						{/if}
-					</div>
-
-					<!-- Scenario preset -->
-					<div class="mb-5">
-						<p class="block text-left text-[10px] font-body text-gray-600 tracking-widest uppercase mb-1.5">Scenario</p>
-						<div class="flex gap-2">
-							<div class="relative flex-1">
-								<select
-									bind:value={selectedScenario}
-									class="w-full px-4 py-2.5 bg-gray-800/50 border border-gray-800 rounded-xl text-sm font-body text-white focus:outline-none focus:border-accent/50 focus:shadow-[0_0_10px_rgba(220,38,38,0.1)] appearance-none cursor-pointer transition-all duration-200"
-								>
-									<option value="">No scenario (empty world)</option>
-									{#each scenarios as s}
-										<option value={s.file}>
-											{s.name} ({s.object_count} obj{#if s.zone_count}, {s.zone_count} zone{s.zone_count !== 1 ? 's' : ''}{/if})
-										</option>
-									{/each}
-								</select>
-								<svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-									<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-								</svg>
-							</div>
-							{#if selectedScenario}
-								<button onclick={() => handleDeleteScenario(selectedScenario)}
-									title="Delete scenario"
-									class="px-3 py-2.5 bg-gray-800/50 hover:bg-red-600/30 border border-gray-800 hover:border-red-500/60 rounded-xl text-red-400 transition-all duration-200 cursor-pointer">
-									<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-										<path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2" />
-									</svg>
-								</button>
-							{:else if $v2xZones.length > 0}
-								<button onclick={handleNewScenario}
-									title="Clear zones for a fresh scenario"
-									class="px-3 py-2.5 bg-gray-800/50 hover:bg-gray-800 border border-gray-800 hover:border-gray-700 rounded-xl text-gray-400 hover:text-white transition-all duration-200 cursor-pointer text-xs font-body tracking-wide">
-									Clear
-								</button>
-							{/if}
-						</div>
-					</div>
-
-					<!-- V2X Zone Editor button -->
-					<div class="mb-2">
-						<button onclick={() => { showZoneEditor = true; }}
-							class="w-full py-2.5 bg-gray-800/50 hover:bg-gray-800 border border-gray-700 hover:border-cyan-500/50 rounded-xl text-xs font-body tracking-wider text-gray-300 hover:text-cyan-300 transition-all duration-200 cursor-pointer flex items-center justify-center gap-2">
-							<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
-							</svg>
-							PLAN V2X ZONES
-							{#if numZones > 0}
-								<span class="px-1.5 py-0.5 bg-cyan-600/30 rounded text-[10px] text-cyan-400">{numZones}</span>
-							{/if}
-						</button>
-					</div>
-
-					<!-- OpenSCENARIO Picker button -->
-					<div class="mb-4">
-						<button onclick={() => { showXoscPicker = true; }}
-							class="w-full py-2.5 bg-gray-800/50 hover:bg-gray-800 border border-gray-700 hover:border-purple-500/50 rounded-xl text-xs font-body tracking-wider text-gray-300 hover:text-purple-300 transition-all duration-200 cursor-pointer flex items-center justify-center gap-2">
-							<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-								<path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7-7 7" opacity="0.4" />
-							</svg>
-							OPENSCENARIO (.xosc)
-						</button>
-					</div>
-
-					<!-- Action button -->
-					<button onclick={handleQuickStart}
-						class="w-full py-3.5 bg-accent hover:bg-red-500 rounded-xl text-sm font-display font-bold tracking-widest uppercase text-white transition-all duration-200 shadow-[0_0_20px_rgba(220,38,38,0.3)] hover:shadow-[0_0_30px_rgba(220,38,38,0.5)] cursor-pointer">
-						Start Driving
-					</button>
-
-					<!-- Keyboard shortcuts or wheel status -->
-					<div class="mt-5 pt-4 border-t border-gray-800/60">
-						{#if inputMode === 'keyboard'}
-							<div class="grid grid-cols-2 gap-x-6 gap-y-1.5 text-left">
-								{#each [
-									['W', 'Throttle'], ['S', 'Reverse'],
-									['A/D', 'Steer'], ['Space', 'Brake'],
-									['R', 'Respawn'], ['1-4', 'Camera'],
-									['P', 'Place Obj'], ['V', 'V2X Signal'],
-									['U', 'Undo'], ['X', 'Scenarios'],
-									['Scroll', 'Zoom (Bird)'], ['0', 'Zoom Reset']
-								] as [key, action]}
-									<div class="flex items-center gap-2">
-										<kbd class="px-1.5 py-0.5 bg-gray-800 border border-gray-700 rounded text-[10px] font-mono text-gray-400 min-w-[28px] text-center">{key}</kbd>
-										<span class="text-[10px] font-body text-gray-600 tracking-wide">{action}</span>
-									</div>
-								{/each}
-							</div>
-						{:else if gamepad}
-							<div class="flex items-center justify-center gap-2">
-								<div class="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_6px_rgba(34,197,94,0.5)]"></div>
-								<span class="text-xs font-body text-green-400/80 tracking-wider">WHEEL CONNECTED — READY</span>
-							</div>
-						{:else}
-							<div class="flex items-center justify-center gap-2">
-								<div class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
-								<span class="text-xs font-body text-yellow-500/80 tracking-wider">CONNECT WHEEL OR USE KEYBOARD</span>
-							</div>
-						{/if}
-					</div>
-				{/if}
-			</div>
-		</div>
+		<DriveLobby
+			{connected}
+			{maps}
+			{selectedMap}
+			mapBusy={$mapSwitching || !canSwitchMap}
+			onMapSwitch={handleMapSwitch}
+			{vehicles}
+			{selectedVehicle}
+			onSelectVehicle={(id) => { selectedVehicle = id; }}
+			{inputMode}
+			{gamepad}
+			onInputMode={setInputMode}
+			onCalibrate={() => { showCalibration = true; }}
+			voicesAvailable={$voicesSlotsInfo.available}
+			voicesSlots={$voicesSlots}
+			{voicesEnabled}
+			{voicesSlot}
+			{voicesHint}
+			{voicesBlocked}
+			slotLabel={voicesSlotLabel}
+			onVoicesEnabled={(on) => { voicesEnabled = on; }}
+			onVoicesSlot={(name) => { voicesSlot = name; }}
+			{scenarios}
+			{selectedScenario}
+			onSelectScenario={(file) => { selectedScenario = file; }}
+			onDeleteScenario={handleDeleteScenario}
+			{numZones}
+			onClearZones={handleNewScenario}
+			onPlanZones={() => { showZoneEditor = true; }}
+			onOpenXosc={() => { showXoscPicker = true; }}
+			{pendingSpawn}
+			onForgetSpawn={() => { pendingSpawn = null; }}
+			onStart={handleQuickStart}
+		/>
 
 	{:else if driveState === 'reconstructing'}
-		<div class="absolute inset-0 flex items-center justify-center bg-gray-950">
-			<div class="text-center">
-				<div class="relative w-16 h-16 mx-auto mb-5">
-					<div class="absolute inset-0 border-2 border-accent/20 rounded-full animate-ping"></div>
-					<div class="absolute inset-0 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
-				</div>
-				<p class="font-display text-lg text-white font-bold tracking-widest uppercase">Loading Scene</p>
-				<p class="mt-1 font-body text-xs text-gray-500 tracking-wider">Reconstructing environment...</p>
-			</div>
-		</div>
+		<LoadingScreen label="Scene" />
 
 	{:else if driveState === 'driving'}
 		<!-- Tesla-style split layout: camera left, map right -->
@@ -1035,6 +802,7 @@
 				/>
 				<!-- names above the actors in the picture -->
 				<ActorLabels actors={currentTelemetry.nearby_actors ?? []} camera={currentTelemetry.camera ?? null} />
+				{#if inputMode === 'keyboard'}<KeyHints visible={showKeyHints} />{/if}
 				<!-- Classic on-camera HUD (throttle/brake bars, speed, steering dot) —
 				     reverted to the pre-dashboard-overhaul look by user request. -->
 				{#if hudMode === 'classic'}
