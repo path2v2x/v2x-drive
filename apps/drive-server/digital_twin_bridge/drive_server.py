@@ -3240,6 +3240,53 @@ def session_ego_ids() -> dict:
     return egos
 
 
+FRAMES_IN_FLIGHT = 2   # camera frames sent but not yet answered by the browser
+
+
+def _retrieve(future) -> None:
+    """Read a finished pong waiter's outcome, so asyncio does not warn about it."""
+    if not future.cancelled():
+        future.exception()
+
+
+async def stream_session_frames(websocket, session, stop: asyncio.Event,
+                                in_flight_limit: int = FRAMES_IN_FLIGHT,
+                                interval: float = 0.05) -> None:
+    """Send the session's newest JPEG frame as binary messages, at most ~20 a second.
+
+    Each frame is followed by a WebSocket ping, which the browser answers by
+    itself once everything before it has arrived, so an unanswered ping is a
+    frame still on its way.  While ``in_flight_limit`` frames are unanswered,
+    newer frames are skipped.  On a link slower than the stream the picture
+    then stays current at a lower frame rate, instead of frames piling up in
+    the socket and proxy buffers and the picture falling seconds behind.
+    """
+    last_frame = None
+    unanswered = deque()
+    try:
+        while not stop.is_set():
+            if not session.is_active:
+                await asyncio.sleep(0.1)
+                continue
+            while unanswered and unanswered[0].done():
+                _retrieve(unanswered.popleft())
+            if len(unanswered) >= in_flight_limit:
+                await asyncio.wait({unanswered[0]}, timeout=0.5)
+                continue
+            frame = session.get_latest_frame()
+            if frame is not None and frame is not last_frame:
+                try:
+                    await websocket.send(frame)  # binary message
+                    last_frame = frame
+                    unanswered.append(await websocket.ping())
+                except Exception:
+                    break
+            await asyncio.sleep(interval)  # 20fps cap
+    finally:
+        for waiter in unanswered:
+            waiter.add_done_callback(_retrieve)
+
+
 async def serve_drive(
     websocket,
     world,
@@ -3308,20 +3355,8 @@ async def serve_drive(
     xosc_queue = None
 
     async def stream_frames():
-        """Send MJPEG frames at ~20fps as binary WebSocket messages."""
-        last_frame_id = None
-        while not frame_stop.is_set():
-            if not session.is_active:
-                await asyncio.sleep(0.1)
-                continue
-            frame = session.get_latest_frame()
-            if frame is not None and frame is not last_frame_id:
-                try:
-                    await websocket.send(frame)  # binary message
-                    last_frame_id = frame
-                except Exception:
-                    break
-            await asyncio.sleep(0.05)  # 20fps cap
+        """Send MJPEG frames at ~20fps as binary WebSocket messages (see stream_session_frames)."""
+        await stream_session_frames(websocket, session, frame_stop)
 
     async def pump_xosc_events():
         """Forward OpenSCENARIO events from the runner queue to this socket."""
