@@ -529,6 +529,7 @@ class DriveSession:
         scene_fetch_timeout_seconds: float = DEFAULT_SCENE_FETCH_TIMEOUT_SECONDS,
         scene_fetch_max_pages: int = DEFAULT_SCENE_FETCH_MAX_PAGES,
         scene_fetch_max_items: int = DEFAULT_SCENE_FETCH_MAX_ITEMS,
+        scene_placeholder_props: bool = False,
         fleet=None,
         slots=None,
         hud_sensors: bool = True,
@@ -578,6 +579,7 @@ class DriveSession:
         )
         self._scene_fetch_max_pages = max(1, int(scene_fetch_max_pages))
         self._scene_fetch_max_items = max(1, int(scene_fetch_max_items))
+        self._scene_placeholder_props = bool(scene_placeholder_props)
         # Server-owned trajectory player; one playback shared across all sessions
         # in the world. None → trajectory feature disabled.
         self._trajectory_player = trajectory_player
@@ -793,6 +795,7 @@ class DriveSession:
                 api_fetcher=self._api_fetcher,
                 max_pages=self._scene_fetch_max_pages,
                 max_items=self._scene_fetch_max_items,
+                placeholders=self._scene_placeholder_props,
             )
             fetched_scene, scene_start = await self._fetch_scene_with_fallback(start, end)
             # CARLA actor creation remains on this event-loop thread.  A timed
@@ -3223,6 +3226,7 @@ async def serve_drive(
     scene_fetch_timeout_seconds: float = DEFAULT_SCENE_FETCH_TIMEOUT_SECONDS,
     scene_fetch_max_pages: int = DEFAULT_SCENE_FETCH_MAX_PAGES,
     scene_fetch_max_items: int = DEFAULT_SCENE_FETCH_MAX_ITEMS,
+    scene_placeholder_props: bool = False,
     v2x=None,
     fleet=None,
     slots=None,
@@ -3266,6 +3270,7 @@ async def serve_drive(
         scene_fetch_timeout_seconds=scene_fetch_timeout_seconds,
         scene_fetch_max_pages=scene_fetch_max_pages,
         scene_fetch_max_items=scene_fetch_max_items,
+        scene_placeholder_props=scene_placeholder_props,
         fleet=fleet,
         slots=slots,
         hud_sensors=hud_sensors,

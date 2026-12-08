@@ -37,6 +37,10 @@ class Config:
     SCENE_FETCH_TOTAL_TIMEOUT_SECONDS: float = 20.0
     SCENE_FETCH_MAX_PAGES: int = 20
     SCENE_FETCH_MAX_ITEMS: int = 10_000
+    # Detected objects without a CARLA model of their own (the camera's cars and people) used to be
+    # placed as warning-sign placeholders.  Off by default since 2026-11-12;
+    # DTB_SCENE_PLACEHOLDER_PROPS=1 brings the signs back.
+    SCENE_PLACEHOLDER_PROPS: bool = False
 
     # Camera settings
     NUM_CAMERAS: int = 4
@@ -163,6 +167,8 @@ class Config:
                     kwargs[fld.name] = int(env_val)
                 elif target_type == "float" or target_type is float:
                     kwargs[fld.name] = float(env_val)
+                elif target_type == "bool" or target_type is bool:
+                    kwargs[fld.name] = _truthy(env_val)
                 else:
                     kwargs[fld.name] = env_val
         return cls(**kwargs)

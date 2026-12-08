@@ -708,6 +708,7 @@ async def main():
             scene_fetch_timeout_seconds=config.SCENE_FETCH_TOTAL_TIMEOUT_SECONDS,
             scene_fetch_max_pages=config.SCENE_FETCH_MAX_PAGES,
             scene_fetch_max_items=config.SCENE_FETCH_MAX_ITEMS,
+            scene_placeholder_props=config.SCENE_PLACEHOLDER_PROPS,
             v2x=runtime.get("v2x"),
             fleet=runtime.get("fleet"),
             slots=runtime.get("slots"),

@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 OBJECT_TYPE_TO_BLUEPRINT = {
     "traffic_cone": "static.prop.trafficcone01",
 }
+# Placeholder for detected types without a model above; placed only with placeholders=True.
 DEFAULT_BLUEPRINT = "static.prop.trafficwarning"
 
 
@@ -57,12 +58,16 @@ class SceneReconstructor:
         *,
         max_pages: int = 20,
         max_items: int = 10_000,
+        placeholders: bool = False,
     ):
         self._world = world
         self._map = carla_map
         self._api_fetcher = api_fetcher
         self._max_pages = max(1, int(max_pages))
         self._max_items = max(1, int(max_items))
+        # False: objects with no CARLA model of their own are left out instead of being
+        # placed as warning-sign placeholders
+        self._placeholders = bool(placeholders)
         self._spawned_actors: list[SpawnedActor] = []
 
     def fetch(
@@ -112,12 +117,18 @@ class SceneReconstructor:
             raise RuntimeError("scene reconstructor already owns spawned actors")
 
         bp_lib = self._world.get_blueprint_library()
+        skipped: dict[str, int] = {}
 
         for obj in result.objects:
             oid = obj["object_id"]
             obj_type = obj.get("object_type", "unknown")
 
-            bp_id = OBJECT_TYPE_TO_BLUEPRINT.get(obj_type, DEFAULT_BLUEPRINT)
+            bp_id = OBJECT_TYPE_TO_BLUEPRINT.get(obj_type)
+            if bp_id is None:
+                if not self._placeholders:
+                    skipped[obj_type] = skipped.get(obj_type, 0) + 1
+                    continue
+                bp_id = DEFAULT_BLUEPRINT
             blueprints = bp_lib.filter(bp_id)
             if not blueprints:
                 logger.warning("No blueprint found for %s (%s)", bp_id, obj_type)
@@ -149,6 +160,12 @@ class SceneReconstructor:
             "Scene reconstruction complete: %d session-owned actors",
             len(result.spawned_actors),
         )
+        if skipped:
+            logger.info(
+                "Scene reconstruction: %d objects without a CARLA model not placed (%s)",
+                sum(skipped.values()),
+                ", ".join("%s %d" % kv for kv in sorted(skipped.items())),
+            )
         return result
 
     def reconstruct(self, start: str, end: str, limit: int = 500) -> ReconstructionResult:

@@ -176,3 +176,48 @@ class TestSceneReconstructor:
             # MockMap.geolocation_to_transform returns (100, 200, 0)
             # so actors should be near there
             assert mock_actor._transform is not None
+
+
+@pytest.mark.unit
+class TestScenePlaceholders:
+    """Detected objects without a CARLA model of their own (the camera's cars and people)."""
+
+    OBJECTS = [
+        {"object_id": "car_1", "object_type": "car",
+         "gps_location": {"latitude": 37.91542, "longitude": -122.33492}},
+        {"object_id": "person_1", "object_type": "person",
+         "gps_location": {"latitude": 37.91543, "longitude": -122.33493}},
+        {"object_id": "traffic_cone_9", "object_type": "traffic_cone",
+         "gps_location": {"latitude": 37.91544, "longitude": -122.33494}},
+    ]
+
+    def _spawn(self, mock_world, **kwargs):
+        from digital_twin_bridge.scene_reconstructor import ReconstructionResult, SceneReconstructor
+
+        recon = SceneReconstructor(
+            world=mock_world,
+            carla_map=mock_world.get_map(),
+            api_fetcher=lambda *a, **k: [],
+            **kwargs,
+        )
+        return recon.spawn(ReconstructionResult(objects=[dict(o) for o in self.OBJECTS]))
+
+    def test_objects_without_a_model_are_not_placed_by_default(self, mock_world):
+        result = self._spawn(mock_world)
+        assert [s.object_type for s in result.spawned_actors] == ["traffic_cone"]
+        assert mock_world.get_actor(result.spawned_actors[0].id).type_id == "static.prop.trafficcone01"
+
+    def test_placeholders_bring_back_the_warning_sign(self, mock_world):
+        result = self._spawn(mock_world, placeholders=True)
+        types = sorted(mock_world.get_actor(s.id).type_id for s in result.spawned_actors)
+        assert types == ["static.prop.trafficcone01", "static.prop.trafficwarning", "static.prop.trafficwarning"]
+
+    def test_env_override_is_a_real_bool(self, monkeypatch):
+        from digital_twin_bridge.config import Config
+
+        monkeypatch.setenv("DTB_SCENE_PLACEHOLDER_PROPS", "0")
+        assert Config.from_env().SCENE_PLACEHOLDER_PROPS is False
+        monkeypatch.setenv("DTB_SCENE_PLACEHOLDER_PROPS", "1")
+        assert Config.from_env().SCENE_PLACEHOLDER_PROPS is True
+        monkeypatch.delenv("DTB_SCENE_PLACEHOLDER_PROPS")
+        assert Config.from_env().SCENE_PLACEHOLDER_PROPS is False
