@@ -378,6 +378,34 @@ class TestDriveServerMessageHandling:
         assert "active drive session" in active_response["message"]
         drive_server._active_sessions.clear()
 
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("mode", ["driving", "editor"])
+    async def test_start_session_uses_the_map_loaded_now(self, mock_world, fake_v2x_api, mode):
+        """Another browser switched the map after this page was opened."""
+        from types import SimpleNamespace
+        from digital_twin_bridge.drive_server import DriveSession, handle_message
+
+        old_world = MockWorld()
+        session = DriveSession(
+            world=old_world,
+            carla_map=old_world.get_map(),
+            api_fetcher=fake_v2x_api.get_detections_range,
+        )
+        controller = SimpleNamespace(world=mock_world, carla_map=mock_world.get_map(),
+                                     trajectory_player=None, openscenario_runner=None)
+        msg = {"type": "start_session", "mode": mode, "start": "2026-03-22T17:00:00Z", "end": "2026-03-22T17:30:00Z"}
+
+        response = await handle_message(session, msg, map_controller=controller)
+
+        assert response["type"] != "error", response
+        assert session._world is mock_world
+        assert session._map is mock_world.get_map()
+        # a second start on the same page is still refused the same way
+        again = await handle_message(session, msg, map_controller=controller)
+        assert again["type"] == "error" and "active" in again["message"].lower()
+        assert "runtime" not in again["message"]
+        session.end()
+
 
 @pytest.mark.unit
 class TestScenarioStorageCompatibility:

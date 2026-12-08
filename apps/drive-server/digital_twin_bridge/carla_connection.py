@@ -6,6 +6,7 @@ always restored on exit.
 """
 
 import logging
+import time
 from typing import Optional
 
 import carla
@@ -13,6 +14,9 @@ import carla
 from digital_twin_bridge.config import Config
 
 logger = logging.getLogger(__name__)
+
+# How long to wait for the client to hand out the map of a newly loaded world.
+MAP_REFRESH_TIMEOUT_S = 5.0
 
 DRIVE_MAP_OPTIONS = {
     "richmond": {
@@ -195,8 +199,30 @@ class CarlaConnection:
         )
         self._client.set_timeout(120.0)
         self._world = self._client.load_world(target_map)
-        self._map = self._world.get_map()
+        self._map = self._map_after_load(target_map)
         logger.info("Loaded CARLA map: %s", self._map.name)
+
+    def _map_after_load(self, target_map: str) -> carla.Map:
+        """The map of the world that ``load_world`` has just returned.
+
+        The client drops its cached map only when a flag in the new world's stream
+        arrives, which can be a moment after ``load_world`` returns.  Taking the map
+        right away sometimes gave the previous one, and cars were then spawned at the
+        old map's places and heights (under the ground).
+        """
+        wanted = _map_leaf(target_map)
+        deadline = time.monotonic() + MAP_REFRESH_TIMEOUT_S
+        carla_map = self._world.get_map()
+        while _map_leaf(carla_map.name) != wanted and time.monotonic() < deadline:
+            time.sleep(0.1)
+            carla_map = self._world.get_map()
+        if _map_leaf(carla_map.name) != wanted:
+            # a new client has nothing cached, so it says what is really loaded
+            client = carla.Client(self._config.CARLA_HOST, self._config.CARLA_PORT)
+            client.set_timeout(30.0)
+            carla_map = client.get_world().get_map()
+            logger.warning("Map after loading %s taken from a new client: %s", target_map, carla_map.name)
+        return carla_map
 
     def switch_drive_map(self, map_id_or_name: str) -> dict:
         """Switch between the two supported public drive maps."""
@@ -226,7 +252,7 @@ class CarlaConnection:
         logger.info("Switching drive map from %s to %s", current_map, target_map)
         self._client.set_timeout(120.0)
         self._world = self._client.load_world(target_map)
-        self._map = self._world.get_map()
+        self._map = self._map_after_load(target_map)
         self._original_settings = self._world.get_settings()
 
         settings = self._world.get_settings()

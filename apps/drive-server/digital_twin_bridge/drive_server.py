@@ -2973,6 +2973,14 @@ async def handle_message(session: DriveSession, msg: dict, map_controller=None) 
                 return {"type": "error", "message": "OpenSCENARIO runner unavailable"}
             return session._openscenario_runner.stop()
         elif msg_type == "start_session":
+            if map_controller is not None and not (session.is_active or session.is_starting):
+                # another browser may have switched the map since this page was opened
+                session.update_runtime(
+                    map_controller.world,
+                    map_controller.carla_map,
+                    map_controller.trajectory_player,
+                    map_controller.openscenario_runner,
+                )
             if str(msg.get("mode", "driving")) == "editor":
                 pose = msg.get("pose") if isinstance(msg.get("pose"), dict) else None
                 return session.start_editor(pose=pose)
