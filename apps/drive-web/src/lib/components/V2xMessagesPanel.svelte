@@ -37,9 +37,9 @@
 	}
 </script>
 
-<section class="mt-3 border-t border-white/10 pt-2 font-mono text-[12px] leading-[18px] text-gray-100" data-testid="v2x-messages">
+<section class="mt-4 border-t border-white/10 pt-3 font-mono text-[12px] leading-[18px] text-gray-100" data-testid="v2x-messages">
 	<div class="flex items-center gap-x-2 pb-1">
-		<span class="shrink-0 whitespace-nowrap text-[10px] uppercase tracking-widest text-gray-500">V2X messages · {messages.length}</span>
+		<span class="sr-label shrink-0 whitespace-nowrap">V2X messages · {messages.length}</span>
 		<span class="ml-auto text-[10px] text-gray-500" title="Messages are built from the BSMs heard inside the reception range set above">within {$v2xRadiusM} m</span>
 	</div>
 	{#each messages as m (m.id)}

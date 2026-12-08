@@ -55,7 +55,7 @@
 </script>
 
 <aside
-	class="absolute inset-y-0 left-0 z-20 flex w-[300px] max-w-[46vw] flex-col overflow-hidden bg-black/40 px-3 py-2 font-mono text-[12px] leading-[18px] text-gray-100 select-none pointer-events-none backdrop-blur-[2px]"
+	class="sr-col sr-col-left absolute inset-y-0 left-0 z-20 flex w-[300px] max-w-[46vw] flex-col overflow-hidden px-3 py-3 select-none pointer-events-none"
 	data-testid="driving-hud"
 	aria-label="Driving HUD"
 >
@@ -114,7 +114,7 @@
 		</div>
 	{/if}
 
-	<div class="mt-auto flex shrink-0 items-center justify-between pt-1 text-[10px] text-gray-400">
+	<div class="sr-label mt-auto flex shrink-0 items-center justify-between pt-2">
 		<span><span class="inline-block h-1.5 w-1.5 rounded-full {connected ? 'bg-green-400' : 'bg-red-500'}"></span> {inputMode === 'wheel' ? 'Wheel' : 'WASD'}</span>
 		<span>H: hide</span>
 	</div>

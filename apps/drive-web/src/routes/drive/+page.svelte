@@ -576,7 +576,7 @@
 	let panelItems: RailItem[] = $derived([
 		{ id: 'weather', label: 'Weather', icon: RAIL_ICONS.weather, active: showWeatherPanel, onClick: () => togglePanel('weather') },
 		{ id: 'traffic', label: 'Traffic', icon: RAIL_ICONS.traffic, active: showTrafficPanel, onClick: () => togglePanel('traffic') },
-		{ id: 'camera', label: 'Camera settings', icon: RAIL_ICONS.camera, active: showCameraPanel, onClick: () => togglePanel('camera') },
+		{ id: 'camera', label: 'Camera', icon: RAIL_ICONS.camera, active: showCameraPanel, onClick: () => togglePanel('camera') },
 		{ id: 'trajectory', label: 'Trajectory', icon: RAIL_ICONS.trajectory, active: showTrajectoryPanel, onClick: () => togglePanel('trajectory') },
 		{ id: 'teleport', label: 'Teleport', title: "Teleport this session's ego to a coordinate", icon: RAIL_ICONS.teleport, active: showTeleportPanel, onClick: () => togglePanel('teleport') },
 		{ id: 'packets', label: 'Packets', title: 'Live WebSocket wire log', icon: RAIL_ICONS.packets, active: showPacketPanel, onClick: () => { showPacketPanel = !showPacketPanel; } },
@@ -595,18 +595,19 @@
 	);
 	let sessionItems: RailItem[] = $derived([
 		...(inputMode === 'wheel' && gamepad
-			? [{ id: 'calibrate', label: 'Calibrate wheel', icon: RAIL_ICONS.calibrate, onClick: () => { showCalibration = true; } } as RailItem]
+			? [{ id: 'calibrate', label: 'Calibrate', icon: RAIL_ICONS.calibrate, onClick: () => { showCalibration = true; } } as RailItem]
 			: []),
 		{ id: 'clear', label: 'Clear NPCs', title: 'Delete all non-ego vehicles (traffic, scenario actors, trajectory playback, placed cars)', icon: RAIL_ICONS.clear, tone: 'warn', onClick: () => clearNonEgoVehicles() },
 		{ id: 'respawn', label: 'Respawn', icon: RAIL_ICONS.respawn, onClick: () => respawnVehicle() },
-		{ id: 'editor', label: 'Switch to editor', title: 'End this drive and open the editor camera just behind the car', icon: RAIL_ICONS.editor, onClick: switchToEditor },
+		{ id: 'editor', label: 'Editor', title: 'End this drive and open the editor camera just behind the car', icon: RAIL_ICONS.editor, onClick: switchToEditor },
 		{ id: 'end', label: 'End session', icon: RAIL_ICONS.end, tone: 'danger', onClick: handleEndSession }
 	]);
 	let controlSections: ControlSection[] = $derived([
 		{ title: 'Panels', items: panelItems },
 		{
-			title: 'Camera',
+			title: 'View',
 			items: cameraItems,
+			layout: 'segmented',
 			note: activeCamera === 'bird' && $birdAltitude !== null ? `altitude ${Math.round($birdAltitude)} m` : undefined
 		},
 		{ title: 'Session', items: sessionItems }
@@ -734,14 +735,14 @@
 	{#if driveState !== 'idle' && driveState !== 'connecting'}
 		<a
 			href="/"
-			class="absolute z-[70] top-3 left-1/2 -translate-x-1/2 rounded-full border border-gray-700/70 bg-gray-900/90 px-4 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-gray-300 uppercase backdrop-blur transition hover:text-white"
+			class="sr-top absolute z-[70] top-3 left-1/2 -translate-x-1/2"
 		>
 			&larr; Home
 		</a>
 	{/if}
 	{#if $egoVoicesRole && driveState !== 'idle' && driveState !== 'connecting'}
 		<div
-			class="absolute z-[70] top-3 left-1/2 translate-x-16 rounded-full border border-rose-700/60 bg-gray-900/90 px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-rose-200 uppercase"
+			class="sr-top absolute z-[70] top-3 left-1/2 translate-x-16 border-rose-300/40 text-rose-200"
 			title="This car publishes to the VOICES network under this scenario name"
 			data-testid="voices-badge"
 		>
@@ -807,8 +808,8 @@
 				     reverted to the pre-dashboard-overhaul look by user request. -->
 				{#if hudMode === 'classic'}
 					<HudOverlay telemetry={currentTelemetry} isRecording={true} />
-					<!-- the V2X perspective keeps its place on the left in the classic layout too -->
-					<div class="absolute bottom-4 left-4 z-20 max-h-[45vh] w-[300px] overflow-y-auto rounded-xl border border-white/10 bg-black/40 p-2 backdrop-blur-md">
+					<!-- the V2X perspective sits bottom-right in the classic layout, clear of the button bar -->
+					<div class="sr-panel absolute bottom-4 right-4 z-20 max-h-[45vh] w-[300px] overflow-y-auto p-3">
 						<V2xPerspectivePanel />
 					</div>
 				{:else if hudVisible}
@@ -819,13 +820,11 @@
 
 				{#if hudMode === 'classic'}
 				<!-- Camera switcher (top-right) -->
-				<div class="absolute top-4 right-4 z-20 flex items-center gap-0.5 bg-black/40 backdrop-blur-md rounded-xl border border-white/10 p-1 shadow-lg pointer-events-auto">
+				<div class="sr-seg absolute top-4 right-4 z-20 w-72 pointer-events-auto">
 					{#each [{ id: 'chase', label: 'Chase' }, { id: 'hood', label: 'Hood' }, { id: 'bird', label: 'Bird' }, { id: 'free', label: 'Free' }] as view}
 						<button onclick={() => handleCameraSwitch(view.id as CameraView)}
 							aria-pressed={activeCamera === view.id}
-							class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer {activeCamera === view.id
-								? 'bg-white/15 text-white shadow-sm'
-								: 'text-gray-400 hover:text-white hover:bg-white/5'}">
+							class="whitespace-nowrap">
 							{view.label}
 						</button>
 					{/each}
@@ -833,14 +832,14 @@
 
 				<!-- Bird's-eye altitude readout (below the camera switcher) -->
 				{#if activeCamera === 'bird' && $birdAltitude !== null}
-					<div class="absolute top-16 right-4 z-20 flex items-center gap-1.5 bg-black/40 backdrop-blur-md rounded-lg border border-white/10 px-2.5 py-1 shadow-lg pointer-events-none">
+					<div class="sr-top absolute top-16 right-4 z-20 pointer-events-none">
 						<span class="text-[10px] font-medium text-gray-400 tracking-wide">ALT</span>
 						<span class="text-xs font-mono text-gray-200">{Math.round($birdAltitude)}m</span>
 					</div>
 				{/if}
 
 				<!-- Status badges (top-left) — hidden in overlay-map mode to avoid collision with the floating mini-map -->
-				<div class="absolute top-4 left-4 z-20 flex items-center gap-2 bg-black/40 backdrop-blur-md rounded-xl border border-white/10 px-3 py-1.5 shadow-lg pointer-events-auto {mapMode === 'overlay' ? 'hidden' : ''}">
+				<div class="sr-top absolute top-4 left-4 z-20 pointer-events-auto {mapMode === 'overlay' ? 'hidden' : ''}">
 					<span class="w-2 h-2 rounded-full {connected ? 'bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.7)]' : 'bg-red-500'}"></span>
 					<span class="text-xs font-medium text-gray-200 tracking-wide">
 						{inputMode === 'keyboard' ? 'WASD' : 'Wheel'}
@@ -848,96 +847,80 @@
 					{#if inputMode === 'wheel' && gamepad}
 						<span class="h-3.5 w-px bg-white/15"></span>
 						<button onclick={() => showCalibration = true}
-							class="text-xs text-gray-400 hover:text-white transition-colors cursor-pointer">
+							class="text-gray-400 hover:text-white transition-colors cursor-pointer">
 							Cal
 						</button>
 					{/if}
 				</div>
 
 				<!-- Bottom action bar -->
-				<div class="absolute bottom-4 left-4 z-20 flex flex-col items-stretch gap-0.5 bg-black/40 backdrop-blur-md rounded-xl border border-white/10 p-1 shadow-lg pointer-events-auto">
+				<div class="sr-panel absolute bottom-4 left-4 z-20 flex flex-col items-stretch gap-1 p-2 pointer-events-auto">
 					<!-- Panel toggles -->
 					<button onclick={() => { showWeatherPanel = !showWeatherPanel; showTrafficPanel = false; showCameraPanel = false; showTrajectoryPanel = false; showTeleportPanel = false; showFleetPanel = false; }}
 						aria-pressed={showWeatherPanel}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer {showWeatherPanel
-							? 'bg-cyan-600 text-white shadow-[0_0_8px_rgba(8,145,178,0.45)]'
-							: 'text-gray-300 hover:text-white hover:bg-white/5'}">
+						class="sr-btn justify-start">
 						Weather
 					</button>
 					<button onclick={() => { showTrafficPanel = !showTrafficPanel; showWeatherPanel = false; showCameraPanel = false; showTrajectoryPanel = false; showTeleportPanel = false; showFleetPanel = false; }}
 						aria-pressed={showTrafficPanel}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer {showTrafficPanel
-							? 'bg-amber-600 text-white shadow-[0_0_8px_rgba(217,119,6,0.45)]'
-							: 'text-gray-300 hover:text-white hover:bg-white/5'}">
+						class="sr-btn justify-start">
 						Traffic
 					</button>
 					<button onclick={() => { showCameraPanel = !showCameraPanel; showWeatherPanel = false; showTrafficPanel = false; showTrajectoryPanel = false; showTeleportPanel = false; showFleetPanel = false; }}
 						aria-pressed={showCameraPanel}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer {showCameraPanel
-							? 'bg-cyan-600 text-white shadow-[0_0_8px_rgba(8,145,178,0.45)]'
-							: 'text-gray-300 hover:text-white hover:bg-white/5'}">
+						class="sr-btn justify-start">
 						Camera
 					</button>
 					<button onclick={() => { showTrajectoryPanel = !showTrajectoryPanel; showWeatherPanel = false; showTrafficPanel = false; showCameraPanel = false; showTeleportPanel = false; showFleetPanel = false; }}
 						aria-pressed={showTrajectoryPanel}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer {showTrajectoryPanel
-							? 'bg-blue-600 text-white shadow-[0_0_8px_rgba(37,99,235,0.45)]'
-							: 'text-gray-300 hover:text-white hover:bg-white/5'}">
+						class="sr-btn justify-start">
 						Trajectory
 					</button>
 					<button onclick={() => { showTeleportPanel = !showTeleportPanel; showWeatherPanel = false; showTrafficPanel = false; showCameraPanel = false; showTrajectoryPanel = false; showFleetPanel = false; }}
 						aria-pressed={showTeleportPanel}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer {showTeleportPanel
-							? 'bg-emerald-600 text-white shadow-[0_0_8px_rgba(5,150,105,0.45)]'
-							: 'text-gray-300 hover:text-white hover:bg-white/5'}"
+						class="sr-btn justify-start"
 						title="Teleport this session's ego to a coordinate">
 						Teleport
 					</button>
 					<button onclick={() => { showPacketPanel = !showPacketPanel; }}
 						aria-pressed={showPacketPanel}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer {showPacketPanel
-							? 'bg-blue-600 text-white shadow-[0_0_8px_rgba(37,99,235,0.45)]'
-							: 'text-gray-300 hover:text-white hover:bg-white/5'}"
+						class="sr-btn justify-start"
 						title="Live WebSocket wire log — every packet, verbatim">
 						Packets
 					</button>
 					<button onclick={() => { showFleetPanel = !showFleetPanel; showWeatherPanel = false; showTrafficPanel = false; showCameraPanel = false; showTrajectoryPanel = false; showTeleportPanel = false; }}
 						aria-pressed={showFleetPanel}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer {showFleetPanel
-							? 'bg-rose-600 text-white shadow-[0_0_8px_rgba(225,29,72,0.45)]'
-							: 'text-gray-300 hover:text-white hover:bg-white/5'}"
+						class="sr-btn justify-start"
 						title="V2X fleet — emergency vehicles and civilians that react to V2X messages">
 						Fleet
 					</button>
 					<button onclick={() => { showXoscPicker = !showXoscPicker; showTeleportPanel = false; }}
 						aria-pressed={showXoscPicker}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer {showXoscPicker
-							? 'bg-purple-600 text-white shadow-[0_0_8px_rgba(147,51,234,0.45)]'
-							: 'text-gray-300 hover:text-white hover:bg-white/5'}"
+						class="sr-btn justify-start"
 						title="OpenSCENARIO (X)">
 						Scenarios
 					</button>
 					<button onclick={toggleMapMode}
-						aria-pressed={mapMode === 'overlay'}
+						aria-pressed={mapMode === 'panel'}
 						aria-label={mapMode === 'overlay' ? 'Switch map to full panel' : 'Switch map to floating overlay'}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer text-gray-300 hover:text-white hover:bg-white/5"
+						class="sr-btn justify-start"
 						title="Toggle map: full panel / floating overlay">
 						Map
 					</button>
 
-					<span class="h-px w-full bg-white/15 my-1.5"></span>
+					<span class="h-px w-full bg-white/10 my-1"></span>
 
 					<button onclick={() => clearNonEgoVehicles()}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide bg-orange-600/80 hover:bg-orange-600 text-white transition-all duration-200 cursor-pointer"
+						class="sr-btn sr-btn-warn justify-start"
 						title="Delete all non-ego vehicles (traffic, scenario actors, trajectory playback, placed cars)">
 						Clear NPCs
 					</button>
 					<button onclick={() => respawnVehicle()}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide bg-blue-600/80 hover:bg-blue-600 text-white transition-all duration-200 cursor-pointer">
+						class="sr-btn justify-start">
 						Respawn
 					</button>
 					<button onclick={handleEndSession}
-						class="px-3 py-1.5 rounded-lg text-xs font-medium tracking-wide bg-red-600/80 hover:bg-red-600 text-white transition-all duration-200 cursor-pointer">
+						class="sr-btn sr-btn-danger justify-start">
 						End
 					</button>
 				</div>
@@ -945,14 +928,14 @@
 				{:else if hudVisible}
 					<!-- right column: the V2X perspective, in the same style as the HUD column -->
 					<aside
-						class="absolute inset-y-0 right-0 z-20 flex w-[300px] max-w-[46vw] flex-col overflow-y-auto bg-black/40 px-3 py-2 font-mono text-[12px] leading-[18px] text-gray-100 backdrop-blur-[2px] pointer-events-auto"
+						class="sr-col sr-col-right absolute inset-y-0 right-0 z-20 flex w-[300px] max-w-[46vw] flex-col overflow-y-auto px-3 py-3 pointer-events-auto"
 						data-testid="v2x-sidebar"
 						aria-label="V2X"
 					>
 						<V2xPerspectivePanel />
 						<!-- the driver's messages, built from the BSMs the ego hears -->
 						<V2xMessagesPanel />
-						<div class="mt-auto pt-3 text-[10px] text-gray-500">Tab: next camera · H: hide the sidebars</div>
+						<div class="sr-label mt-auto pt-3">Tab: next camera · H: hide the sidebars</div>
 					</aside>
 				{/if}
 
@@ -1054,40 +1037,33 @@
 
 		<!-- Object Placer Panel — slide-in from bottom-left -->
 		{#if showObjectPlacer}
-			<div class="absolute bottom-16 left-2 z-30 w-72 max-h-[30rem] bg-gray-900/95 border border-gray-700 rounded-xl overflow-hidden pointer-events-auto flex flex-col" style="left: calc(var(--hud-w, 0px) + 0.5rem)">
-				<div class="p-2 border-b border-gray-700 space-y-2">
+			<div class="sr-panel absolute bottom-16 left-2 z-30 w-72 max-h-[30rem] overflow-hidden pointer-events-auto flex flex-col" style="left: calc(var(--hud-w, 0px) + 0.5rem)">
+				<div class="p-2 border-b border-white/10 space-y-2">
 					<div class="flex items-center gap-2">
 						<input
 							type="text"
 							bind:value={objectFilter}
 							placeholder="Search objects..."
-							class="flex-1 px-2 py-1 bg-gray-800 border border-gray-600 rounded text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+							class="sr-input sr-input-sm flex-1"
 						/>
 						<button onclick={() => undoPlace()}
-							class="px-2 py-1 bg-yellow-600/70 hover:bg-yellow-600 rounded text-xs text-white"
+							class="sr-btn sr-btn-sm sr-btn-warn"
 							title="Undo last (U)">
 							Undo
 						</button>
-						<button onclick={() => { showObjectPlacer = false; }}
-							class="px-2 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs text-gray-300">
-							X
-						</button>
+						<button onclick={() => { showObjectPlacer = false; }} class="sr-close" aria-label="Close">&times;</button>
 					</div>
 
-					<div class="grid grid-cols-2 gap-1 rounded bg-gray-800/70 p-1">
+					<div class="sr-seg sr-seg-sm">
 						<button
 							onclick={() => { actorSpawnMode = 'static'; }}
-							class="px-2 py-1 rounded text-[10px] font-medium transition-colors {actorSpawnMode === 'static'
-								? 'bg-blue-600 text-white'
-								: 'text-gray-400 hover:text-white'}"
+							aria-pressed={actorSpawnMode === 'static'}
 						>
 							Static
 						</button>
 						<button
 							onclick={() => { actorSpawnMode = 'autopilot'; }}
-							class="px-2 py-1 rounded text-[10px] font-medium transition-colors {actorSpawnMode === 'autopilot'
-								? 'bg-red-600 text-white'
-								: 'text-gray-400 hover:text-white'}"
+							aria-pressed={actorSpawnMode === 'autopilot'}
 						>
 							Autopilot
 						</button>
@@ -1102,14 +1078,14 @@
 								step="5"
 								bind:value={geofenceRadiusM}
 								onblur={() => { geofenceRadiusM = clampGeofenceRadius(geofenceRadiusM); }}
-								class="px-2 py-1 bg-gray-800 border border-gray-600 rounded text-xs text-white focus:outline-none focus:border-red-500"
+								class="sr-input sr-input-sm"
 								title="Geofence radius in meters"
 							/>
 							<input
 								type="text"
 								bind:value={dynamicActorMessage}
 								placeholder="Geofence message..."
-								class="px-2 py-1 bg-gray-800 border border-gray-600 rounded text-xs text-white placeholder-gray-500 focus:outline-none focus:border-red-500"
+								class="sr-input sr-input-sm"
 							/>
 						</div>
 					{/if}
@@ -1121,7 +1097,7 @@
 							disabled={actorSpawnMode === 'autopilot' && obj.category !== 'vehicle'}
 							class="w-full px-3 py-1.5 text-left text-xs transition-colors flex items-center gap-2 {actorSpawnMode === 'autopilot' && obj.category !== 'vehicle'
 								? 'opacity-40 cursor-not-allowed'
-								: 'hover:bg-gray-800 cursor-pointer'}"
+								: 'hover:bg-white/5 cursor-pointer'}"
 						>
 							<span class="w-1.5 h-1.5 rounded-full {obj.category === 'vehicle' ? 'bg-blue-400' : 'bg-orange-400'}"></span>
 							<span class="text-white truncate">{obj.name}</span>
@@ -1134,18 +1110,18 @@
 						</p>
 					{/if}
 					{#if activeDynamicActors.length > 0}
-						<div class="border-t border-gray-700 p-2">
-							<p class="mb-1 text-[10px] uppercase tracking-wide text-gray-500">Moving actors</p>
+						<div class="border-t border-white/10 p-2">
+							<p class="sr-label mb-1.5">Moving actors</p>
 							<div class="space-y-1">
 								{#each activeDynamicActors as actor (actor.actor_id)}
-									<div class="flex items-center gap-2 rounded bg-gray-800/60 px-2 py-1">
+									<div class="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1">
 										<div class="min-w-0 flex-1">
 											<p class="truncate text-xs text-white">{actor.name || actor.blueprint}</p>
 											<p class="text-[10px] text-gray-500">{actor.geofence_radius}m radius</p>
 										</div>
 										<button
 											onclick={() => despawnDynamicActor(actor.actor_id)}
-											class="px-2 py-0.5 rounded bg-red-600/60 hover:bg-red-600 text-[10px] text-white transition-colors"
+											class="sr-btn sr-btn-sm sr-btn-danger"
 										>
 											Remove
 										</button>
@@ -1155,18 +1131,18 @@
 						</div>
 					{/if}
 				</div>
-				<div class="p-1.5 border-t border-gray-700">
+				<div class="p-1.5 border-t border-white/10">
 					{#if showSaveDialog}
 						<div class="flex gap-1">
 							<input
 								type="text"
 								bind:value={scenarioName}
 								placeholder="Scenario name..."
-								class="flex-1 px-2 py-1 bg-gray-800 border border-gray-600 rounded text-xs text-white placeholder-gray-500 focus:outline-none"
+								class="sr-input sr-input-sm flex-1"
 								onkeydown={(e) => { if (e.key === 'Enter') handleSaveScenario(); if (e.key === 'Escape') showSaveDialog = false; }}
 							/>
 							<button onclick={handleSaveScenario}
-								class="px-2 py-1 bg-green-600/70 hover:bg-green-600 rounded text-xs text-white">
+								class="sr-btn sr-btn-sm sr-btn-primary">
 								Save
 							</button>
 						</div>
@@ -1177,7 +1153,7 @@
 							</span>
 							{#if numPlaced > 0 || numZones > 0}
 								<button onclick={() => { showSaveDialog = true; }}
-									class="px-2 py-0.5 bg-green-600/50 hover:bg-green-600 rounded text-[10px] text-white">
+									class="sr-btn sr-btn-sm">
 									Save Scene
 								</button>
 							{/if}
@@ -1195,10 +1171,10 @@
 						<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" />
 					</svg>
 				</div>
-				<p class="font-display text-lg text-white font-bold tracking-widest uppercase mb-2">Error</p>
+				<p class="font-display text-2xl font-light lowercase tracking-[0.24em] text-white mb-2">Error</p>
 				<p class="text-sm font-body text-gray-400 mb-6">{error}</p>
 				<button onclick={() => sessionState.set('idle')}
-					class="px-8 py-2.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-xl text-sm font-body tracking-wider text-white transition-all duration-200 cursor-pointer">
+					class="sr-btn sr-btn-lg">
 					TRY AGAIN
 				</button>
 			</div>

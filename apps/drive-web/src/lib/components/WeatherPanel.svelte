@@ -255,38 +255,33 @@
 	];
 </script>
 
-<div class="absolute bottom-16 right-2 z-30 w-80 max-h-[75vh] bg-gray-900/95 border border-gray-700 rounded-xl overflow-hidden pointer-events-auto flex flex-col">
+<div class="sr-panel absolute bottom-16 right-2 z-30 w-80 max-h-[75vh] overflow-hidden pointer-events-auto flex flex-col">
 	<!-- Header with tabs -->
-	<div class="border-b border-gray-700 flex items-center">
+	<div class="border-b border-white/10 flex items-center pr-1.5">
 		<button
 			onclick={() => { activeTab = 'weather'; }}
-			class="flex-1 px-3 py-2 text-xs font-semibold tracking-wider uppercase transition-colors
-				{activeTab === 'weather' ? 'text-white border-b-2 border-cyan-500' : 'text-gray-500 hover:text-gray-300'}"
+			class="flex-1 h-11 cursor-pointer px-3 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors {activeTab === 'weather' ? 'text-white shadow-[inset_0_-2px_0_#f4f2ed]' : 'text-gray-400 hover:text-white'}"
 		>
 			Weather
 		</button>
 		{#if ENABLE_GRAPHICS_CONTROLS}
 			<button
 				onclick={() => { activeTab = 'graphics'; }}
-				class="flex-1 px-3 py-2 text-xs font-semibold tracking-wider uppercase transition-colors
-					{activeTab === 'graphics' ? 'text-white border-b-2 border-cyan-500' : 'text-gray-500 hover:text-gray-300'}"
+				class="flex-1 h-11 cursor-pointer px-3 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors {activeTab === 'graphics' ? 'text-white shadow-[inset_0_-2px_0_#f4f2ed]' : 'text-gray-400 hover:text-white'}"
 			>
 				Graphics
 			</button>
 		{/if}
-		<button onclick={onClose}
-			class="px-3 py-2 text-gray-500 hover:text-white text-xs transition-colors">
-			X
-		</button>
+		<button onclick={onClose} class="sr-close" aria-label="Close">&times;</button>
 	</div>
 
 	{#if activeTab === 'weather'}
 		<!-- Weather presets -->
-		<div class="p-2 border-b border-gray-800 flex flex-wrap gap-1">
+		<div class="p-2.5 border-b border-white/5 flex flex-wrap gap-1.5">
 			{#each Object.keys(WEATHER_PRESETS) as name}
 				<button
 					onclick={() => applyWeatherPreset(name)}
-					class="px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-[10px] text-gray-300 hover:text-white transition-colors"
+					class="sr-btn sr-btn-sm"
 				>{name}</button>
 			{/each}
 		</div>
@@ -306,20 +301,20 @@
 			{/each}
 		</div>
 
-		<div class="p-2 border-t border-gray-700">
+		<div class="p-2.5 border-t border-white/10">
 			<button onclick={applyWeather}
-				class="w-full py-1.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-xs font-medium text-white transition-colors">
+				class="sr-btn sr-btn-primary w-full">
 				Apply Weather
 			</button>
 		</div>
 
 	{:else}
 		<!-- Graphics presets -->
-		<div class="p-2 border-b border-gray-800 flex flex-wrap gap-1">
+		<div class="p-2.5 border-b border-white/5 flex flex-wrap gap-1.5">
 			{#each Object.keys(GRAPHICS_PRESETS) as name}
 				<button
 					onclick={() => applyGraphicsPreset(name)}
-					class="px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-[10px] text-gray-300 hover:text-white transition-colors"
+					class="sr-btn sr-btn-sm"
 				>{name}</button>
 			{/each}
 		</div>
@@ -329,24 +324,21 @@
 			<span class="text-[10px] text-gray-500">Post-Processing</span>
 			<button
 				onclick={() => { enablePostprocess = !enablePostprocess; }}
-				class="px-2 py-0.5 rounded text-[10px] font-medium transition-colors
-					{enablePostprocess ? 'bg-green-600/30 text-green-400' : 'bg-red-600/30 text-red-400'}"
+				class="sr-btn sr-btn-sm" aria-pressed={enablePostprocess}
 			>{enablePostprocess ? 'ON' : 'OFF'}</button>
 		</div>
 
 		<!-- Exposure mode toggle -->
 		<div class="px-2 pt-1 flex items-center justify-between">
 			<span class="text-[10px] text-gray-500">Exposure Mode</span>
-			<div class="flex gap-1">
+			<div class="sr-seg sr-seg-sm w-36">
 				<button
 					onclick={() => { exposureMode = 'histogram'; }}
-					class="px-2 py-0.5 rounded text-[10px] transition-colors
-						{exposureMode === 'histogram' ? 'bg-cyan-600/30 text-cyan-400' : 'bg-gray-800 text-gray-500'}"
+					aria-pressed={exposureMode === 'histogram'}
 				>Auto</button>
 				<button
 					onclick={() => { exposureMode = 'manual'; }}
-					class="px-2 py-0.5 rounded text-[10px] transition-colors
-						{exposureMode === 'manual' ? 'bg-cyan-600/30 text-cyan-400' : 'bg-gray-800 text-gray-500'}"
+					aria-pressed={exposureMode === 'manual'}
 				>Manual</button>
 			</div>
 		</div>
@@ -366,9 +358,9 @@
 			{/each}
 		</div>
 
-		<div class="p-2 border-t border-gray-700">
+		<div class="p-2.5 border-t border-white/10">
 			<button onclick={applyGraphics}
-				class="w-full py-1.5 bg-cyan-600 hover:bg-cyan-500 rounded-lg text-xs font-medium text-white transition-colors">
+				class="sr-btn sr-btn-primary w-full">
 				Apply Graphics
 			</button>
 		</div>

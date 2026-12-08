@@ -240,11 +240,11 @@
 </script>
 
 <div
-	class="absolute bottom-16 right-2 z-30 flex {mode === 'map' ? 'w-96' : 'w-72'} flex-col overflow-hidden rounded-xl border border-gray-700 bg-gray-900/95 text-gray-200 shadow-xl backdrop-blur-md pointer-events-auto"
+	class="sr-panel absolute bottom-16 right-2 z-30 flex {mode === 'map' ? 'w-96' : 'w-72'} flex-col overflow-hidden text-gray-200 pointer-events-auto"
 	data-testid="teleport-panel"
 >
-	<div class="flex items-center justify-between border-b border-gray-700 px-3 py-2">
-		<span class="text-sm font-semibold tracking-wide text-emerald-400">Teleport</span>
+	<div class="flex items-center justify-between border-b border-white/10 px-3 py-2">
+		<span class="sr-panel-title">Teleport</span>
 		<div class="flex items-center gap-1">
 			{#if hasGeoRef}
 				<button
@@ -252,9 +252,7 @@
 					onclick={() => (mode = 'map')}
 					aria-pressed={mode === 'map'}
 					data-testid="teleport-mode-map"
-					class="cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium {mode === 'map'
-						? 'bg-emerald-600 text-white'
-						: 'text-gray-400 hover:text-white'}">Map</button
+					class="sr-btn sr-btn-sm">Map</button
 				>
 			{/if}
 			<button
@@ -262,14 +260,12 @@
 				onclick={() => (mode = 'manual')}
 				aria-pressed={mode === 'manual'}
 				data-testid="teleport-mode-manual"
-				class="cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium {mode === 'manual'
-					? 'bg-emerald-600 text-white'
-					: 'text-gray-400 hover:text-white'}">Manual</button
+				class="sr-btn sr-btn-sm">Manual</button
 			>
 			<button
 				type="button"
 				onclick={onClose}
-				class="ml-1 cursor-pointer px-1 text-xl leading-none text-gray-400 hover:text-white"
+				class="sr-close ml-1"
 				aria-label="Close teleport panel"
 			>×</button>
 		</div>
@@ -278,14 +274,14 @@
 	{#if mode === 'map'}
 		<div class="flex flex-col" data-testid="teleport-map-mode">
 			<div bind:this={mapContainer} class="h-64 w-full"></div>
-			<div class="flex items-center justify-between gap-2 border-t border-gray-800 px-3 py-2 text-xs">
+			<div class="flex items-center justify-between gap-2 border-t border-white/5 px-3 py-2 text-xs">
 				<span class="text-gray-400">
 					{sessionActive ? 'Click the map to teleport there. Up is the way you face.' : 'Start a drive session first.'}
 				</span>
 				<button
 					type="button"
 					onclick={centerOnCar}
-					class="cursor-pointer whitespace-nowrap rounded bg-gray-700 px-2 py-1 text-white hover:bg-gray-600"
+					class="sr-btn sr-btn-sm"
 					title="Center the map on the car">Find car</button
 				>
 			</div>
@@ -321,7 +317,7 @@
 					required
 					disabled={pending}
 					aria-label="Teleport X coordinate"
-					class="flex-1 rounded border border-gray-600 bg-gray-800 px-2 py-1 font-mono text-gray-100 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+					class="sr-input flex-1"
 				/>
 			</label>
 			<label class="flex items-center gap-2">
@@ -336,7 +332,7 @@
 					required
 					disabled={pending}
 					aria-label="Teleport Y coordinate"
-					class="flex-1 rounded border border-gray-600 bg-gray-800 px-2 py-1 font-mono text-gray-100 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+					class="sr-input flex-1"
 				/>
 			</label>
 			<label class="flex items-center gap-2">
@@ -351,7 +347,7 @@
 					placeholder="auto (road)"
 					disabled={pending}
 					aria-label="Teleport Z coordinate"
-					class="flex-1 rounded border border-gray-600 bg-gray-800 px-2 py-1 font-mono text-gray-100 placeholder:text-gray-600 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+					class="sr-input flex-1"
 				/>
 			</label>
 			<label class="flex items-center gap-2">
@@ -366,7 +362,7 @@
 					placeholder="keep"
 					disabled={pending}
 					aria-label="Teleport yaw"
-					class="flex-1 rounded border border-gray-600 bg-gray-800 px-2 py-1 font-mono text-gray-100 placeholder:text-gray-600 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+					class="sr-input flex-1"
 				/>
 			</label>
 
@@ -375,13 +371,13 @@
 					type="button"
 					onclick={useCurrent}
 					disabled={pending}
-					class="flex-1 cursor-pointer rounded bg-gray-700 px-2 py-1.5 text-white hover:bg-gray-600 disabled:cursor-wait disabled:opacity-60"
+					class="sr-btn flex-1"
 					title="Fill with the car's current position"
 				>Use current</button>
 				<button
 					type="submit"
 					disabled={!sessionActive || !validCoordinates || pending}
-					class="flex-1 cursor-pointer rounded bg-emerald-600 px-2 py-1.5 font-medium text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:bg-gray-700 disabled:text-gray-400"
+					class="sr-btn sr-btn-primary flex-1"
 				> {pending ? 'Waiting…' : 'Teleport'} </button>
 			</div>
 

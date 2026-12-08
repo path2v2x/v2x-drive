@@ -113,10 +113,10 @@
 		<div class="w-[500px] h-[500px] rounded-full bg-accent/5 blur-[100px]"></div>
 	</div>
 
-	<div class="relative bg-gray-900/80 backdrop-blur-xl rounded-2xl p-8 max-w-lg w-full mx-4 border border-gray-800/60 shadow-2xl shadow-black/50">
+	<div class="sr-panel relative p-8 max-w-lg w-full mx-4">
 		<!-- Header -->
 		<div class="mb-6">
-			<h2 class="font-display text-xl font-bold text-white tracking-widest uppercase">Calibration</h2>
+			<h2 class="sr-panel-title text-2xl font-light tracking-[0.2em]">Calibration</h2>
 			<div class="mt-1.5 w-10 h-0.5 bg-accent rounded-full"></div>
 		</div>
 
@@ -167,12 +167,12 @@
 				<div class="flex gap-2">
 					{#if step > 0}
 						<button onclick={goBack}
-							class="px-4 py-3.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-xl text-sm font-display font-bold tracking-widest uppercase text-gray-300 transition-all duration-200 cursor-pointer">
+							class="sr-btn sr-btn-lg">
 							Back
 						</button>
 					{/if}
 					<button onclick={startDetection}
-						class="flex-1 py-3.5 bg-accent hover:bg-gray-100 rounded-xl text-sm font-display font-bold tracking-widest uppercase text-gray-900 transition-all duration-200 shadow-[0_0_20px_rgba(244,242,237,0.25)] hover:shadow-[0_0_30px_rgba(244,242,237,0.4)] cursor-pointer">
+						class="sr-btn sr-btn-lg sr-btn-primary flex-1">
 						Start Detection
 					</button>
 				</div>
@@ -207,16 +207,16 @@
 						<div class="flex gap-2">
 							{#if step > 0}
 								<button onclick={goBack}
-									class="px-4 py-3.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-xl text-sm font-display font-bold tracking-widest uppercase text-gray-300 transition-all duration-200 cursor-pointer">
+									class="sr-btn sr-btn-lg">
 									Back
 								</button>
 							{/if}
 							<button onclick={redoDetection}
-								class="px-4 py-3.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-xl text-sm font-display font-bold tracking-widest uppercase text-gray-300 transition-all duration-200 cursor-pointer">
+								class="sr-btn sr-btn-lg">
 								Redo
 							</button>
 							<button onclick={confirmAxis}
-								class="flex-1 py-3.5 bg-green-600 hover:bg-green-500 rounded-xl text-sm font-display font-bold tracking-widest uppercase text-white transition-all duration-200 shadow-[0_0_15px_rgba(34,197,94,0.2)] hover:shadow-[0_0_25px_rgba(34,197,94,0.4)] cursor-pointer">
+								class="sr-btn sr-btn-lg sr-btn-primary flex-1">
 								Confirm Axis {detectedAxis}
 							</button>
 						</div>
@@ -228,12 +228,12 @@
 						<div class="flex gap-2">
 							{#if step > 0}
 								<button onclick={goBack}
-									class="flex-1 py-2.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-xl text-xs font-display font-bold tracking-widest uppercase text-gray-300 transition-all duration-200 cursor-pointer">
+									class="sr-btn flex-1">
 									Back
 								</button>
 							{/if}
 							<button onclick={redoDetection}
-								class="flex-1 py-2.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-xl text-xs font-display font-bold tracking-widest uppercase text-gray-300 transition-all duration-200 cursor-pointer">
+								class="sr-btn flex-1">
 								Cancel
 							</button>
 						</div>
@@ -244,7 +244,7 @@
 
 		<!-- Skip button -->
 		<button onclick={skipCalibration}
-			class="mt-5 w-full py-2.5 text-xs font-body text-gray-600 hover:text-gray-400 tracking-widest uppercase transition-colors cursor-pointer">
+			class="sr-btn sr-btn-ghost mt-5 w-full text-gray-400">
 			Skip (use defaults)
 		</button>
 	</div>

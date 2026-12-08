@@ -58,29 +58,29 @@
 
 <!-- Docked console (devtools-style): fills the side column the page provides. -->
 <div
-	class="flex h-full w-full flex-col overflow-hidden border-l border-gray-700 bg-gray-950 text-gray-200 pointer-events-auto"
+	class="flex h-full w-full flex-col overflow-hidden border-l border-white/10 bg-gray-950/95 text-gray-200 backdrop-blur-md pointer-events-auto"
 	data-testid="packet-log-panel"
 >
-	<div class="flex items-center justify-between gap-2 border-b border-gray-700 px-3 py-2">
-		<span class="text-sm font-semibold tracking-wide text-blue-400">Packets · live wire log</span>
+	<div class="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
+		<span class="sr-panel-title">Packets · live wire log</span>
 		<div class="flex items-center gap-2 text-[11px]">
 			<span class="font-mono text-gray-500">{shown.length} shown · {$wireTotal} total{$wireTotal > WIRE_CAP ? ` · last ${WIRE_CAP} kept` : ''}</span>
 			<button
 				type="button"
 				onclick={onClose}
-				class="cursor-pointer px-1 text-xl leading-none text-gray-400 hover:text-white"
+				class="sr-close"
 				aria-label="Close packet log panel"
 			>×</button>
 		</div>
 	</div>
 
-	<div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-gray-800 px-3 py-1.5 text-[11px]">
+	<div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-white/5 px-3 py-1.5 text-[11px]">
 		{#each Object.keys(filters) as key (key)}
 			<label class="flex cursor-pointer select-none items-center gap-1 font-mono text-gray-400">
 				<input
 					type="checkbox"
 					bind:checked={filters[key as keyof typeof filters]}
-					class="cursor-pointer accent-blue-500"
+					class="cursor-pointer"
 				/>
 				{key}
 			</label>
@@ -89,20 +89,20 @@
 		<button
 			type="button"
 			onclick={() => wirePaused.update((p) => !p)}
-			class="cursor-pointer rounded bg-gray-700 px-2 py-0.5 text-white hover:bg-gray-600"
+			class="sr-btn sr-btn-sm"
 		>{$wirePaused ? 'Resume' : 'Pause'}</button>
 		<button
 			type="button"
 			onclick={download}
 			disabled={$wireTotal === 0}
-			class="cursor-pointer rounded bg-gray-700 px-2 py-0.5 text-white hover:bg-gray-600 disabled:cursor-not-allowed disabled:opacity-40"
+			class="sr-btn sr-btn-sm"
 			title="Download the full buffer as JSON Lines"
 		>.jsonl</button>
 		<button
 			type="button"
 			onclick={clearWireLog}
 			disabled={$wireTotal === 0}
-			class="cursor-pointer rounded bg-gray-700 px-2 py-0.5 text-white hover:bg-gray-600 disabled:cursor-not-allowed disabled:opacity-40"
+			class="sr-btn sr-btn-sm"
 		>Clear</button>
 	</div>
 

@@ -41,27 +41,20 @@
 	);
 </script>
 
-<div class="absolute bottom-16 right-2 z-30 w-64 bg-gray-900/95 border border-gray-700 rounded-xl overflow-hidden pointer-events-auto flex flex-col">
+<div class="sr-panel absolute bottom-16 right-2 z-30 w-64 overflow-hidden pointer-events-auto flex flex-col">
 	<!-- Header -->
-	<div class="p-2.5 border-b border-gray-700 flex items-center justify-between">
-		<span class="text-xs font-semibold text-white tracking-wider uppercase">Traffic</span>
-		<button onclick={onClose}
-			class="px-2 py-0.5 bg-gray-700 hover:bg-gray-600 rounded text-xs text-gray-300">
-			X
-		</button>
+	<div class="px-3 py-2 border-b border-white/10 flex items-center justify-between">
+		<span class="sr-panel-title">Traffic</span>
+		<button onclick={onClose} class="sr-close" aria-label="Close">&times;</button>
 	</div>
 
 	<!-- Presets -->
-	<div class="flex-1 p-2 flex flex-col gap-1">
+	<div class="flex-1 p-2.5 flex flex-col gap-1.5">
 		{#each PRESETS as p}
 			<button
 				onclick={() => apply(p.id)}
 				disabled={spawning}
-				class="flex items-center justify-between px-3 py-2 rounded text-left transition-colors
-					{activePreset === p.id
-						? 'bg-blue-600/30 border border-blue-500/50 text-white'
-						: 'bg-gray-800 hover:bg-gray-700 text-gray-300 border border-transparent'}
-					{spawning ? 'opacity-60 cursor-wait' : 'cursor-pointer'}"
+				class="sr-option flex items-center justify-between px-3 py-2 text-left {activePreset === p.id ? 'sr-option-on' : ''} {spawning ? 'opacity-60 cursor-wait' : 'cursor-pointer'}"
 			>
 				<div class="flex flex-col">
 					<span class="text-xs font-medium">{p.label}</span>
@@ -73,7 +66,7 @@
 	</div>
 
 	<!-- Status footer -->
-	<div class="px-2.5 py-2 border-t border-gray-700 flex items-center justify-between">
+	<div class="px-2.5 py-2 border-t border-white/10 flex items-center justify-between">
 		<span class="text-[10px] text-gray-500">
 			{#if visibleTraffic > 0}
 				<span class="text-amber-400 font-mono">{visibleTraffic}</span> nearby

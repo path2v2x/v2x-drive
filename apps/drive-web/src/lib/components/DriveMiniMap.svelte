@@ -339,14 +339,14 @@
 	<div bind:this={mapContainer} class="h-full w-full"></div>
 
 	<!-- Zoom controls -->
-	<div class="absolute top-1 right-1 z-10 flex flex-col gap-0.5 pointer-events-auto"
+	<div class="absolute top-1.5 right-1.5 z-10 flex flex-col gap-1 pointer-events-auto"
 		onclick={(e) => e.stopPropagation()}>
 		<button
-			class="w-6 h-6 rounded bg-gray-800/90 border border-gray-700/60 text-gray-300 hover:text-white hover:bg-gray-700 text-xs font-bold flex items-center justify-center transition-colors"
+			class="w-7 h-7 rounded-full bg-gray-950/70 border border-white/20 text-gray-100 hover:bg-white/10 hover:border-white/40 text-sm flex items-center justify-center backdrop-blur transition-colors cursor-pointer"
 			onclick={(e) => { e.stopPropagation(); if (map) map.zoomIn(); }}
 		>+</button>
 		<button
-			class="w-6 h-6 rounded bg-gray-800/90 border border-gray-700/60 text-gray-300 hover:text-white hover:bg-gray-700 text-xs font-bold flex items-center justify-center transition-colors"
+			class="w-7 h-7 rounded-full bg-gray-950/70 border border-white/20 text-gray-100 hover:bg-white/10 hover:border-white/40 text-sm flex items-center justify-center backdrop-blur transition-colors cursor-pointer"
 			onclick={(e) => { e.stopPropagation(); if (map) map.zoomOut(); }}
 		>-</button>
 	</div>

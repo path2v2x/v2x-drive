@@ -86,15 +86,15 @@
 
 <section class="font-mono text-[12px] leading-[18px] text-gray-100" data-testid="v2x-perspective">
 	<!-- the controls move to a second line, right-aligned, when the column is too narrow for one -->
-	<div class="flex flex-wrap items-center gap-x-2 gap-y-1 pb-1">
-		<span class="shrink-0 whitespace-nowrap text-[10px] uppercase tracking-widest text-gray-500">V2X · {vehicles.length} vehicles</span>
+	<div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 pb-2">
+		<span class="sr-label shrink-0 whitespace-nowrap">V2X · {vehicles.length} vehicles</span>
 		<div class="ml-auto flex items-center gap-1 text-[10px] text-gray-400">
 			<button
 				type="button"
 				onclick={() => setV2xDetail(full ? 'simple' : 'full')}
 				aria-pressed={full}
 				title={full ? 'Show the simple view' : 'Show every BSM field and the raw message'}
-				class="cursor-pointer rounded border border-gray-700 px-1.5 text-[10px] {full ? 'bg-white/15 text-white' : 'bg-gray-900/80 text-gray-300 hover:text-white'}"
+				class="sr-btn sr-btn-sm"
 				data-testid="v2x-detail"
 			>
 				{full ? 'full' : 'simple'}
@@ -104,7 +104,7 @@
 				onchange={applyRadius}
 				aria-label="Reception range in metres"
 				title="How far a vehicle hears the others"
-				class="cursor-pointer rounded border border-gray-700 bg-gray-900/80 px-1 text-[10px] text-gray-100 focus:border-cyan-500 focus:outline-none"
+				class="sr-input sr-input-sm"
 				data-testid="v2x-radius"
 			>
 				{#each radiusOptions as r (r)}
@@ -121,7 +121,7 @@
 				type="button"
 				onclick={() => toggleV2xExpanded(v.key)}
 				aria-expanded={open}
-				class="flex w-full cursor-pointer items-center gap-1 py-[3px] text-left hover:bg-white/5"
+				class="sr-row flex w-full cursor-pointer items-center gap-1 px-1 py-[3px] text-left"
 				data-testid="v2x-vehicle-toggle"
 			>
 				<span class="w-[1ch] shrink-0 text-gray-500">{open ? '▾' : '▸'}</span>
@@ -151,7 +151,7 @@
 									type="button"
 									onclick={() => toggleRx(v.key, r.key)}
 									aria-expanded={rxOpen.has(`${v.key}|${r.key}`)}
-									class="grid w-full cursor-pointer grid-cols-[1fr_5ch_6ch_8ch] gap-x-1 text-left hover:bg-white/5"
+									class="sr-row grid w-full cursor-pointer grid-cols-[1fr_5ch_6ch_8ch] gap-x-1 text-left"
 									data-testid="v2x-rx-row"
 								>
 									{@render heardRow(r)}

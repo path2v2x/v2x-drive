@@ -209,7 +209,7 @@
 	<title>V2X Drive Architecture</title>
 </svelte:head>
 
-<div class="sr-theme flex h-screen flex-col overflow-hidden bg-gray-950">
+<div class="sr-theme flex h-screen flex-col overflow-hidden bg-gray-950 font-sans">
 	<header class="flex h-14 shrink-0 items-center justify-between border-b border-gray-800 bg-gray-950/80 px-4 backdrop-blur-sm">
 		<a href="/" class="flex items-center gap-3" aria-label="V2X home">
 			<img src="/logo.png" alt="V2X logo" class="h-8" />

@@ -71,18 +71,18 @@
 	tabindex="-1"
 	onkeydown={(e) => { if (e.key === 'Escape') onclose(); }}
 >
-	<div class="relative w-[760px] max-w-[95vw] max-h-[90vh] flex flex-col rounded-2xl border border-gray-800/60 bg-gray-950/95 shadow-2xl shadow-black/60 overflow-hidden">
+	<div class="sr-panel relative w-[760px] max-w-[95vw] max-h-[90vh] flex flex-col overflow-hidden">
 		<!-- Header -->
-		<div class="flex items-center justify-between px-6 py-4 border-b border-gray-800/60">
+		<div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
 			<div>
-				<h2 class="font-display text-lg font-bold text-white tracking-widest uppercase">OpenSCENARIO</h2>
+				<h2 class="sr-panel-title text-xl">OpenSCENARIO</h2>
 				<p class="mt-0.5 text-[11px] font-body text-gray-500 tracking-wider uppercase">
 					Run an .xosc file alongside your drive session
 				</p>
 			</div>
 			<button
 				onclick={onclose}
-				class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:text-white hover:bg-gray-800/60 transition-colors cursor-pointer"
+				class="sr-close h-8 w-8"
 				aria-label="Close"
 			>
 				<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -115,7 +115,7 @@
 				</div>
 				<button
 					onclick={handleRefresh}
-					class="text-[10px] font-body tracking-widest uppercase text-gray-500 hover:text-white px-2 py-1 rounded-md hover:bg-gray-800/60 transition-colors cursor-pointer"
+					class="sr-btn sr-btn-sm sr-btn-ghost"
 				>
 					Refresh
 				</button>
@@ -123,7 +123,7 @@
 
 			<!-- Picker -->
 			<div>
-				<label for="xosc-select" class="block text-[10px] font-body text-gray-600 tracking-widest uppercase mb-1.5">
+				<label for="xosc-select" class="sr-label block mb-1.5">
 					Scenario file
 				</label>
 				<div class="flex gap-2">
@@ -132,7 +132,7 @@
 							id="xosc-select"
 							bind:value={selectedFile}
 							disabled={running}
-							class="w-full px-4 py-2.5 bg-gray-800/50 border border-gray-800 rounded-xl text-sm font-body text-white focus:outline-none focus:border-accent/50 appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+							class="sr-input w-full min-h-[42px] appearance-none pr-9 disabled:cursor-not-allowed"
 						>
 							<option value="">— Select a .xosc file —</option>
 							{#each scenarios as s}
@@ -150,7 +150,7 @@
 					{#if running}
 						<button
 							onclick={handleStop}
-							class="px-5 py-2.5 bg-red-600 hover:bg-red-500 rounded-xl text-sm font-display font-bold tracking-widest uppercase text-white transition-all duration-200 cursor-pointer"
+							class="sr-btn sr-btn-lg sr-btn-danger"
 						>
 							Stop
 						</button>
@@ -158,7 +158,7 @@
 						<button
 							onclick={handleStart}
 							disabled={!selectedFile || !configured}
-							class="px-5 py-2.5 bg-accent hover:bg-gray-100 disabled:bg-gray-800 disabled:text-gray-600 disabled:cursor-not-allowed rounded-xl text-sm font-display font-bold tracking-widest uppercase text-gray-900 transition-all duration-200 cursor-pointer"
+							class="sr-btn sr-btn-lg sr-btn-primary"
 						>
 							Start
 						</button>
@@ -187,14 +187,14 @@
 			<!-- Event log -->
 			<div>
 				<div class="flex items-center justify-between mb-1.5">
-					<span class="block text-[10px] font-body text-gray-600 tracking-widest uppercase">
+					<span class="sr-label block">
 						Event log
 					</span>
 					<span class="text-[10px] font-body text-gray-600">{events.length} line{events.length === 1 ? '' : 's'}</span>
 				</div>
 				<div
 					bind:this={logEl}
-					class="h-[280px] overflow-y-auto rounded-xl border border-gray-800/60 bg-black/60 p-3 font-mono text-[11px] text-gray-300 leading-relaxed"
+					class="h-[280px] overflow-y-auto rounded-xl border border-white/10 bg-black/60 p-3 font-mono text-[11px] text-gray-300 leading-relaxed"
 				>
 					{#if events.length === 0}
 						<p class="text-gray-600 italic">Waiting for output…</p>
@@ -211,7 +211,7 @@
 		</div>
 
 		<!-- Footer -->
-		<div class="px-6 py-3 border-t border-gray-800/60 text-[11px] font-body text-gray-600 leading-relaxed">
+		<div class="px-6 py-3 border-t border-white/10 text-[11px] font-body text-gray-600 leading-relaxed">
 			ScenarioRunner connects to your CARLA on port 2000 as a passive client.
 			The drive server keeps owning the ego vehicle (<code class="text-gray-500">role_name=ego_vehicle</code>);
 			your wheel/keyboard input still drives it. NPCs and triggers come from the .xosc.

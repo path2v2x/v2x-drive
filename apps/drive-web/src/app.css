@@ -150,7 +150,14 @@ body {
 	--radius-xl: 0.375rem;
 	--radius-2xl: 0.5rem;
 	--radius-3xl: 0.625rem;
-	font-family: var(--font-sans);
+	color-scheme: dark;
+	accent-color: #f4f2ed;
+}
+/* sliders and check boxes follow the warm white accent even where a component names a color */
+.sr-theme input[type='range'],
+.sr-theme input[type='checkbox'],
+.sr-theme input[type='radio'] {
+	accent-color: #f4f2ed;
 }
 .sr-theme ::-webkit-scrollbar-thumb {
 	background: rgba(244, 242, 237, 0.18);
@@ -160,4 +167,344 @@ body {
 }
 .sr-theme ::selection {
 	background: rgba(244, 242, 237, 0.25);
+}
+
+/* ── Start-screen controls for the drive and editor pages ──
+   One set of shapes for every control: pill buttons in Sono capitals like the start screen's
+   chips, frosted slate columns and panels, warm white for "on". They sit in the components
+   layer, so a utility class on the same element can still adjust one instance. */
+@layer components {
+	.sr-col {
+		background: rgba(35, 38, 44, 0.66);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
+		color: #f4f2ed;
+		font-family: 'Sono', monospace;
+		font-size: 12px;
+		line-height: 18px;
+	}
+	.sr-col-left {
+		border-right: 1px solid rgba(244, 242, 237, 0.1);
+	}
+	.sr-col-right {
+		border-left: 1px solid rgba(244, 242, 237, 0.1);
+	}
+
+	.sr-label {
+		font-family: 'Sono', monospace;
+		font-size: 10.5px;
+		line-height: 14px;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: rgba(244, 242, 237, 0.56);
+	}
+
+	/* pill button */
+	.sr-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 7px;
+		box-sizing: border-box;
+		min-height: 30px;
+		padding: 0 12px;
+		border: 1px solid rgba(244, 242, 237, 0.2);
+		border-radius: 999px;
+		background: rgba(35, 38, 44, 0.5);
+		color: #f4f2ed;
+		font-family: 'Sono', monospace;
+		font-size: 11px;
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: pointer;
+		user-select: none;
+		transition:
+			background-color 0.1s ease,
+			border-color 0.1s ease,
+			color 0.1s ease,
+			box-shadow 0.1s ease;
+	}
+	.sr-btn:hover {
+		background: rgba(244, 242, 237, 0.1);
+		border-color: rgba(244, 242, 237, 0.42);
+	}
+	.sr-btn:focus-visible,
+	.sr-seg > button:focus-visible,
+	.sr-close:focus-visible {
+		outline: 2px solid #6dcff6;
+		outline-offset: 2px;
+	}
+	.sr-btn:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+	.sr-btn:disabled:hover {
+		background: rgba(35, 38, 44, 0.5);
+		border-color: rgba(244, 242, 237, 0.2);
+	}
+	.sr-btn > svg {
+		width: 14px;
+		height: 14px;
+		flex: none;
+	}
+	/* on: a pressed toggle or the selected choice */
+	.sr-btn-on,
+	.sr-btn[aria-pressed='true'],
+	.sr-btn-primary {
+		background: #f4f2ed;
+		border-color: #f4f2ed;
+		color: #2c3235;
+	}
+	.sr-btn-on:hover,
+	.sr-btn[aria-pressed='true']:hover,
+	.sr-btn-primary:hover {
+		background: #f4f2ed;
+		border-color: #f4f2ed;
+		box-shadow: 0 0 16px rgba(244, 242, 237, 0.4);
+	}
+	.sr-btn-primary:disabled:hover {
+		background: #f4f2ed;
+		border-color: #f4f2ed;
+		box-shadow: none;
+	}
+	.sr-btn-danger {
+		border-color: rgba(255, 134, 117, 0.5);
+		color: #ffb3a7;
+	}
+	.sr-btn-danger:hover {
+		background: rgba(255, 134, 117, 0.15);
+		border-color: #ff8675;
+		color: #ffd6cf;
+	}
+	.sr-btn-danger.sr-btn-on,
+	.sr-btn-danger[aria-pressed='true'],
+	.sr-btn-danger.sr-btn-primary {
+		background: #ff8675;
+		border-color: #ff8675;
+		color: #2c3235;
+	}
+	.sr-btn-warn {
+		border-color: rgba(255, 153, 43, 0.5);
+		color: #ffc98f;
+	}
+	.sr-btn-warn:hover {
+		background: rgba(255, 153, 43, 0.14);
+		border-color: #ff992b;
+		color: #ffe0bd;
+	}
+	.sr-btn-warn.sr-btn-on,
+	.sr-btn-warn[aria-pressed='true'] {
+		background: #ff992b;
+		border-color: #ff992b;
+		color: #2c3235;
+	}
+	.sr-btn-sm {
+		min-height: 24px;
+		padding: 0 9px;
+		gap: 5px;
+		font-size: 10px;
+	}
+	.sr-btn-lg {
+		min-height: 42px;
+		padding: 0 22px;
+		font-size: 12px;
+		letter-spacing: 0.14em;
+	}
+	.sr-btn-ghost {
+		border-color: transparent;
+		background: transparent;
+	}
+	.sr-btn-ghost:hover {
+		border-color: transparent;
+		background: rgba(244, 242, 237, 0.08);
+	}
+
+	/* segmented choice: one row, exactly one on (the start screen's drive / editor switch) */
+	.sr-seg {
+		display: flex;
+		gap: 2px;
+		padding: 3px;
+		border: 1px solid rgba(244, 242, 237, 0.14);
+		border-radius: 999px;
+		background: rgba(35, 38, 44, 0.55);
+	}
+	.sr-seg > button {
+		flex: 1 1 0;
+		min-width: 0;
+		height: 26px;
+		padding: 0 8px;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: rgba(244, 242, 237, 0.7);
+		font-family: 'Sono', monospace;
+		font-size: 11px;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		cursor: pointer;
+		transition:
+			background-color 0.1s ease,
+			color 0.1s ease;
+	}
+	.sr-seg > button:hover {
+		background: rgba(244, 242, 237, 0.08);
+		color: #f4f2ed;
+	}
+	.sr-seg > button[aria-pressed='true'],
+	.sr-seg > button.sr-on {
+		background: #f4f2ed;
+		color: #2c3235;
+	}
+	.sr-seg > button:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+	.sr-seg-sm > button {
+		height: 20px;
+		padding: 0 7px;
+		font-size: 10px;
+	}
+
+	/* text fields and selects */
+	.sr-input {
+		box-sizing: border-box;
+		min-height: 30px;
+		padding: 0 10px;
+		border: 1px solid rgba(244, 242, 237, 0.18);
+		border-radius: 8px;
+		background: rgba(35, 38, 44, 0.6);
+		color: #f4f2ed;
+		font-family: 'Sono', monospace;
+		font-size: 11.5px;
+		transition: border-color 0.1s ease;
+	}
+	.sr-input::placeholder {
+		color: rgba(244, 242, 237, 0.38);
+	}
+	.sr-input:hover {
+		border-color: rgba(244, 242, 237, 0.32);
+	}
+	.sr-input:focus {
+		outline: none;
+		border-color: rgba(244, 242, 237, 0.7);
+	}
+	.sr-input:disabled {
+		opacity: 0.5;
+	}
+	textarea.sr-input {
+		padding: 6px 10px;
+	}
+	select.sr-input {
+		padding-right: 4px;
+		cursor: pointer;
+	}
+	.sr-input-sm {
+		min-height: 24px;
+		padding: 0 7px;
+		border-radius: 6px;
+		font-size: 10.5px;
+	}
+
+	/* floating panels and pop-ups */
+	.sr-panel {
+		border: 1px solid rgba(244, 242, 237, 0.14);
+		border-radius: 12px;
+		background: rgba(35, 38, 44, 0.86);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
+		box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+		color: #f4f2ed;
+	}
+	.sr-panel-title {
+		font-family: 'Space Grotesk', system-ui, sans-serif;
+		font-size: 15px;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: lowercase;
+		color: #f4f2ed;
+	}
+	.sr-close {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 26px;
+		height: 26px;
+		border-radius: 999px;
+		color: rgba(244, 242, 237, 0.6);
+		font-size: 18px;
+		line-height: 1;
+		cursor: pointer;
+		transition:
+			background-color 0.1s ease,
+			color 0.1s ease;
+	}
+	.sr-close:hover {
+		background: rgba(244, 242, 237, 0.1);
+		color: #f4f2ed;
+	}
+
+	/* a selectable card (traffic presets, aspect ratios): a warm white edge when chosen */
+	.sr-option {
+		border: 1px solid rgba(244, 242, 237, 0.14);
+		border-radius: 10px;
+		background: rgba(35, 38, 44, 0.45);
+		color: #f4f2ed;
+		transition:
+			background-color 0.1s ease,
+			border-color 0.1s ease;
+	}
+	.sr-option:hover {
+		background: rgba(244, 242, 237, 0.07);
+		border-color: rgba(244, 242, 237, 0.3);
+	}
+	.sr-option-on,
+	.sr-option-on:hover {
+		background: rgba(244, 242, 237, 0.1);
+		border-color: #f4f2ed;
+	}
+
+	/* the small pills over the picture (home link, editor, VOICES name) */
+	.sr-top {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 32px;
+		padding: 0 16px;
+		border: 1px solid rgba(244, 242, 237, 0.14);
+		border-radius: 999px;
+		background: rgba(35, 38, 44, 0.62);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		color: #f4f2ed;
+		font-family: 'Sono', monospace;
+		font-size: 11.5px;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		text-decoration: none;
+		white-space: nowrap;
+		transition: background-color 0.1s ease;
+	}
+	a.sr-top:hover {
+		background: rgba(35, 38, 44, 0.86);
+	}
+
+	/* a list row (outliner, V2X vehicles): quiet until hovered, a warm white edge when picked */
+	.sr-row {
+		border-radius: 6px;
+		transition: background-color 0.1s ease;
+	}
+	.sr-row:hover {
+		background: rgba(244, 242, 237, 0.07);
+	}
+	.sr-row[aria-pressed='true'],
+	.sr-row-on {
+		background: rgba(244, 242, 237, 0.14);
+		box-shadow: inset 2px 0 0 #f4f2ed;
+	}
 }

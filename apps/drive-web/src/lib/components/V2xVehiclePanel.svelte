@@ -134,56 +134,56 @@
 </script>
 
 <div
-	class="absolute bottom-16 right-2 z-30 flex max-h-[34rem] w-[22rem] flex-col overflow-hidden rounded-xl border border-gray-700 bg-gray-900/95 text-gray-200 shadow-xl backdrop-blur-md pointer-events-auto"
+	class="sr-panel absolute bottom-16 right-2 z-30 flex max-h-[34rem] w-[24rem] max-w-[calc(100%-1rem)] flex-col overflow-hidden text-gray-200 pointer-events-auto"
 	data-testid="v2x-fleet-panel"
 >
-	<div class="flex items-center justify-between border-b border-gray-700 px-3 py-2">
-		<span class="text-sm font-semibold tracking-wide text-rose-300">V2X fleet</span>
+	<div class="flex items-center justify-between border-b border-white/10 px-3 py-2">
+		<span class="sr-panel-title">V2X fleet</span>
 		<div class="flex items-center gap-1 text-[11px]">
 			<button
 				type="button"
 				onclick={() => requestFleet()}
-				class="cursor-pointer rounded bg-gray-700 px-2 py-0.5 text-white hover:bg-gray-600"
+				class="sr-btn sr-btn-sm"
 			>Refresh</button>
 			<button
 				type="button"
 				onclick={() => despawnFleet()}
 				disabled={vehicles.length === 0}
-				class="cursor-pointer rounded bg-red-700/80 px-2 py-0.5 text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-40"
+				class="sr-btn sr-btn-sm sr-btn-danger"
 				title="Destroy every fleet vehicle; cars under a VOICES slot are parked instead"
 			>Despawn all</button>
 			<button
 				type="button"
 				onclick={onClose}
-				class="ml-1 cursor-pointer px-1 text-xl leading-none text-gray-400 hover:text-white"
+				class="sr-close ml-1"
 				aria-label="Close fleet panel"
 			>×</button>
 		</div>
 	</div>
 
-	<div class="flex flex-col gap-2 border-b border-gray-800 p-3 text-xs">
-		<div class="flex items-center gap-2">
+	<div class="flex flex-col gap-2 border-b border-white/5 p-3 text-xs">
+		<div class="flex flex-wrap items-center gap-2">
 			<select bind:value={ervProfile} aria-label="Emergency vehicle profile"
-				class="rounded border border-gray-600 bg-gray-800 px-1 py-1 text-gray-100">
+				class="sr-input sr-input-sm">
 				<option value="ambulance">Ambulance</option>
 				<option value="fire">Fire truck</option>
 				<option value="police">Police</option>
 			</select>
 			<select bind:value={ervPlacement} aria-label="Emergency vehicle placement"
-				class="rounded border border-gray-600 bg-gray-800 px-1 py-1 text-gray-100">
+				class="sr-input sr-input-sm">
 				<option value="behind">behind the ego</option>
 				<option value="random">random spot</option>
 			</select>
 			{#if ervPlacement === 'behind'}
 				<input type="number" bind:value={ervDistance} min="30" max="400" step="10" aria-label="ERV distance behind the ego"
-					class="w-16 rounded border border-gray-600 bg-gray-800 px-1 py-1 font-mono text-gray-100" />
+					class="sr-input sr-input-sm w-16" />
 				<span class="text-gray-500">m</span>
 			{/if}
 			<button
 				type="button"
 				onclick={doSpawnErv}
 				disabled={full}
-				class="ml-auto cursor-pointer rounded bg-rose-600 px-2 py-1 font-medium text-white hover:bg-rose-500 disabled:cursor-not-allowed disabled:bg-gray-700 disabled:text-gray-400"
+				class="sr-btn sr-btn-sm sr-btn-primary ml-auto"
 				data-testid="spawn-erv"
 			>Spawn ERV</button>
 		</div>
@@ -191,7 +191,7 @@
 			<div class="flex items-center gap-2">
 				<span class="text-gray-400">publish as</span>
 				<select bind:value={ervSlot} aria-label="VOICES slot for the emergency vehicle" data-testid="erv-slot"
-					class="rounded border border-gray-600 bg-gray-800 px-1 py-1 text-gray-100">
+					class="sr-input sr-input-sm">
 					<option value="">local only (no BSMs)</option>
 					{#each ervSlotOptions as s (s.name)}
 						<option value={s.name} disabled={s.state === 'taken' || s.state === 'session' || s.state === 'fleet'}>
@@ -204,18 +204,18 @@
 				</span>
 			</div>
 		{/if}
-		<div class="flex items-center gap-2">
+		<div class="flex flex-wrap items-center gap-2">
 			<input type="number" bind:value={civilianCount} min="1" max="8" aria-label="Number of civilians"
-				class="w-12 rounded border border-gray-600 bg-gray-800 px-1 py-1 font-mono text-gray-100" />
+				class="sr-input sr-input-sm w-12" />
 			<span class="text-gray-400">civilians,</span>
 			<input type="number" bind:value={civilianAhead} min="20" max="300" step="10" aria-label="Civilian distance ahead of the ego"
-				class="w-16 rounded border border-gray-600 bg-gray-800 px-1 py-1 font-mono text-gray-100" />
+				class="sr-input sr-input-sm w-16" />
 			<span class="text-gray-400">m ahead of the ego</span>
 			<button
 				type="button"
 				onclick={doSpawnCivilians}
 				disabled={full}
-				class="ml-auto cursor-pointer rounded bg-sky-600 px-2 py-1 font-medium text-white hover:bg-sky-500 disabled:cursor-not-allowed disabled:bg-gray-700 disabled:text-gray-400"
+				class="sr-btn sr-btn-sm sr-btn-primary ml-auto"
 				data-testid="spawn-civilians"
 			>Spawn</button>
 		</div>
@@ -233,9 +233,9 @@
 		{/if}
 		{#each groups as g (g.label)}
 			{#if g.items.length > 0}
-				<div class="mt-1 px-1 text-[10px] uppercase tracking-wider text-gray-500">{g.label} · {g.items.length}</div>
+				<div class="sr-label mt-2 mb-1 px-1">{g.label} · {g.items.length}</div>
 				{#each g.items as v (v.actor_id)}
-					<div class="mb-1 rounded bg-gray-800/60 px-2 py-1" data-testid="fleet-vehicle">
+					<div class="mb-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5" data-testid="fleet-vehicle">
 						<div class="flex items-center gap-2">
 							<span class="font-mono text-gray-100">{v.name}</span>
 							{#if v.slot}
@@ -246,7 +246,7 @@
 							<button
 								type="button"
 								onclick={() => despawnFleetVehicle(v.actor_id, Boolean(v.parked))}
-								class="cursor-pointer px-1 text-gray-500 hover:text-white"
+								class="sr-close h-5 w-5 text-sm"
 								aria-label="{v.parked ? 'Release' : v.slot ? 'Park' : 'Despawn'} {v.name}"
 								title={v.parked ? 'Destroy the parked car' : v.slot ? 'Park beside the road; the slot stays bound to this car' : 'Destroy'}
 							>×</button>
@@ -257,19 +257,19 @@
 						{#if v.parked}
 							<div class="mt-1 text-[10px] text-gray-500">parked beside the road, slot still bound; spawn {v.slot} again to reuse it</div>
 						{:else if v.kind === 'erv'}
-							<div class="mt-1 flex flex-wrap gap-1 text-[10px]">
+							<div class="mt-1.5 flex flex-wrap gap-1">
 								<button type="button" onclick={() => toggle(v, 'siren')} aria-pressed={Boolean(v.siren)}
-									class="cursor-pointer rounded px-1.5 py-0.5 {v.siren ? 'bg-rose-600 text-white' : 'bg-gray-700 text-gray-300'}">siren</button>
+									class="sr-btn sr-btn-sm sr-btn-danger">siren</button>
 								<button type="button" onclick={() => toggle(v, 'lights')} aria-pressed={Boolean(v.lights)}
-									class="cursor-pointer rounded px-1.5 py-0.5 {v.lights ? 'bg-rose-600 text-white' : 'bg-gray-700 text-gray-300'}">lights</button>
+									class="sr-btn sr-btn-sm sr-btn-danger">lights</button>
 								<button type="button" onclick={() => setErvState(v.actor_id, { manual: !v.manual })} aria-pressed={Boolean(v.manual)}
-									class="cursor-pointer rounded px-1.5 py-0.5 {v.manual ? 'bg-amber-600 text-white' : 'bg-gray-700 text-gray-300'}"
+									class="sr-btn sr-btn-sm sr-btn-warn"
 									title="Hold the vehicle where it is; the siren and lights stay under your control">{v.manual ? 'resume' : 'hold'}</button>
 								<button type="button" onclick={() => setErvState(v.actor_id, { arrived: !v.arrived })}
-									class="cursor-pointer rounded bg-gray-700 px-1.5 py-0.5 text-gray-300 hover:bg-gray-600"
+									class="sr-btn sr-btn-sm"
 									title="Park on scene: siren off, lights on, rear doors open">{v.arrived ? 'depart' : 'arrived'}</button>
 								<button type="button" onclick={() => setErvState(v.actor_id, { destination: 'random' })}
-									class="cursor-pointer rounded bg-gray-700 px-1.5 py-0.5 text-gray-300 hover:bg-gray-600"
+									class="sr-btn sr-btn-sm"
 									title="Pick a new random destination">new call</button>
 							</div>
 						{/if}
@@ -279,7 +279,7 @@
 		{/each}
 
 		{#if $fleetTracks.length > 0}
-			<div class="mt-1 px-1 text-[10px] uppercase tracking-wider text-gray-500">Emergency vehicles seen · {$fleetTracks.length}</div>
+			<div class="sr-label mt-2 mb-1 px-1">Emergency vehicles seen · {$fleetTracks.length}</div>
 			{#each $fleetTracks as t (t.key)}
 				<div class="flex items-center gap-2 px-2 py-0.5 text-[10px]" data-testid="fleet-track">
 					<span class="h-2 w-2 rounded-full {t.active ? 'bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.8)]' : 'bg-gray-600'}"></span>
@@ -291,9 +291,9 @@
 		{/if}
 
 		{#if recentEvents.length > 0}
-			<div class="mt-1 flex items-center justify-between px-1 text-[10px] uppercase tracking-wider text-gray-500">
+			<div class="sr-label mt-2 mb-1 flex items-center justify-between px-1">
 				<span>Events</span>
-				<button type="button" onclick={clearFleetEvents} class="cursor-pointer normal-case tracking-normal text-gray-400 hover:text-white">clear</button>
+				<button type="button" onclick={clearFleetEvents} class="sr-btn sr-btn-sm sr-btn-ghost">clear</button>
 			</div>
 			{#each recentEvents as e, i (e.t + ':' + e.actor_id + ':' + i)}
 				<div class="truncate px-2 font-mono text-[10px] text-gray-400" data-testid="fleet-event">
@@ -303,7 +303,7 @@
 		{/if}
 	</div>
 
-	<div class="flex items-center gap-3 border-t border-gray-800 px-3 py-1 text-[10px] text-gray-500">
+	<div class="flex items-center gap-3 border-t border-white/5 px-3 py-1 text-[10px] text-gray-500">
 		{#if $fleetStats}
 			<span>{vehicles.length}/{$fleetStats.max} vehicles</span>
 			<span class={$fleetStats.degraded ? 'text-amber-300' : ''}>tick {$fleetStats.tick_ms_p95.toFixed(1)} ms p95 · {$fleetStats.decision_hz} Hz</span>

@@ -339,31 +339,31 @@
 		{#if !active}
 			<div class="absolute inset-0 flex items-center justify-center bg-gray-950/80">
 				<div class="text-center">
-					<p class="font-display text-lg font-bold tracking-widest text-white uppercase">
+					<p class="font-display text-2xl font-light lowercase tracking-[0.24em] text-white">
 						{$lastError ? 'Editor unavailable' : 'Starting the editor'}
 					</p>
 					<p class="mt-2 text-xs text-gray-400">
 						{$lastError ?? ($driveConnected ? 'Creating the free camera…' : 'Connecting to the drive server…')}
 					</p>
 					{#if $lastError}
-						<a href="/drive" class="mt-4 inline-block rounded bg-gray-700 px-3 py-1 text-xs text-white hover:bg-gray-600">Back to driving</a>
+						<a href="/drive" class="sr-btn mt-5">Back to driving</a>
 					{/if}
 				</div>
 			</div>
 		{/if}
-		<div class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 rounded-full border border-gray-700/70 bg-gray-900/90 px-4 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-gray-300 uppercase">
+		<div class="sr-top pointer-events-none absolute top-3 left-1/2 -translate-x-1/2">
 			Editor
 		</div>
 		{#if $followingId !== null}
-			<div class="pointer-events-none absolute top-12 left-1/2 -translate-x-1/2 rounded-full border border-cyan-700/60 bg-gray-900/90 px-3 py-1 text-[11px] text-cyan-200">
+			<div class="sr-top pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 normal-case tracking-normal text-cyan-200">
 				following actor {$followingId} · any move releases
 			</div>
 		{/if}
 	</div>
 
 	<!-- left column: camera + details -->
-	<aside class="absolute inset-y-0 left-0 z-20 flex w-[300px] max-w-[46vw] flex-col overflow-y-auto bg-black/40 px-3 py-2 backdrop-blur-[2px]" data-testid="editor-left">
-		<div class="pb-1 text-[10px] uppercase tracking-widest text-gray-500">Camera</div>
+	<aside class="sr-col sr-col-left absolute inset-y-0 left-0 z-20 flex w-[300px] max-w-[46vw] flex-col overflow-y-auto px-3 py-3" data-testid="editor-left">
+		<div class="sr-label pb-1.5">Camera</div>
 		<div class="flex justify-between"><span class="text-gray-400">Position:</span><span data-testid="editor-pos">({fmt(pose?.x)}, {fmt(pose?.y)}, {fmt(pose?.z)})</span></div>
 		<div class="flex justify-between"><span class="text-gray-400">Yaw / pitch:</span><span>{fmt(pose?.yaw)}° / {fmt(pose?.pitch)}°</span></div>
 		<div class="flex justify-between"><span class="text-gray-400">Speed:</span><span data-testid="editor-speed">{fmt(speed, 1)} m/s{keys.has('shift') ? ' ×4' : ''}</span></div>
@@ -372,7 +372,7 @@
 			Right mouse button: look around · W A S D: fly · Space or E: straight up · Q: down · Shift: faster · wheel: speed · F: focus the selection
 		</div>
 
-		<div class="mt-4 pb-1 text-[10px] uppercase tracking-widest text-gray-500">Details</div>
+		<div class="sr-label mt-5 pb-1.5">Details</div>
 		{#if selected}
 			<div class="text-white">{selected.name} <span class="text-gray-500">#{selected.id}</span></div>
 			<div class="text-[11px] text-gray-400">{selected.type_id}{selected.role ? ` · ${selected.role}` : ''}</div>
@@ -404,14 +404,14 @@
 			{:else}
 				<div class="text-gray-500">loading details…</div>
 			{/if}
-			<div class="mt-2 flex flex-wrap gap-1">
-				<button type="button" onclick={() => focusActor(selected!.id)} class="cursor-pointer rounded bg-white/10 px-2 py-0.5 text-white hover:bg-white/20" data-testid="editor-focus">Focus (F)</button>
+			<div class="mt-3 flex flex-wrap gap-1.5">
+				<button type="button" onclick={() => focusActor(selected!.id)} class="sr-btn sr-btn-sm" data-testid="editor-focus">Focus (F)</button>
 				{#if $followingId === selected.id}
-					<button type="button" onclick={() => followActor(null)} class="cursor-pointer rounded bg-cyan-700/70 px-2 py-0.5 text-white hover:bg-cyan-600">Unfollow</button>
+					<button type="button" onclick={() => followActor(null)} class="sr-btn sr-btn-sm sr-btn-on">Unfollow</button>
 				{:else}
-					<button type="button" onclick={() => followActor(selected!.id)} class="cursor-pointer rounded bg-white/10 px-2 py-0.5 text-white hover:bg-white/20" data-testid="editor-follow">Follow</button>
+					<button type="button" onclick={() => followActor(selected!.id)} class="sr-btn sr-btn-sm" data-testid="editor-follow">Follow</button>
 				{/if}
-				<button type="button" onclick={copyPose} class="cursor-pointer rounded bg-white/10 px-2 py-0.5 text-white hover:bg-white/20">Copy camera pose</button>
+				<button type="button" onclick={copyPose} class="sr-btn sr-btn-sm">Copy camera pose</button>
 			</div>
 		{:else}
 			<div class="text-gray-500">Pick an actor in the outliner.</div>
@@ -424,7 +424,7 @@
 		<div class="mt-auto pt-3">
 			{#if $bgTraffic?.available}
 				<div class="border-t border-white/10 pt-2" data-testid="editor-bg-traffic">
-					<div class="pb-1 text-[10px] uppercase tracking-widest text-gray-500">Background traffic</div>
+					<div class="sr-label pb-1.5">Background traffic</div>
 					<div class="flex items-center gap-2">
 						<span class="inline-block h-1.5 w-1.5 shrink-0 rounded-full {bgDot}"></span>
 						<span class="truncate text-gray-200" title={$bgTraffic.label} data-testid="editor-bg-state">{bgStatusText}</span>
@@ -432,7 +432,7 @@
 							type="button"
 							onclick={toggleBgTraffic}
 							disabled={bgBusy}
-							class="ml-auto shrink-0 cursor-pointer rounded bg-white/10 px-2 py-0.5 text-white hover:bg-white/20 disabled:cursor-default disabled:opacity-50"
+							class="sr-btn sr-btn-sm ml-auto shrink-0"
 							data-testid="editor-bg-toggle"
 						>
 							{bgState === 'running' || bgState === 'stopping' ? 'Stop' : 'Start'}
@@ -445,41 +445,39 @@
 				</div>
 			{/if}
 			<div class="mt-2 border-t border-white/10 pt-2">
-				<div class="pb-1 text-[10px] uppercase tracking-widest text-gray-500">Session</div>
-				<button type="button" onclick={switchToDriving} class="flex w-full cursor-pointer items-center gap-2 rounded px-2 py-[3px] text-left text-gray-200 hover:bg-white/10 hover:text-white" data-testid="editor-switch-driving">
-					<span class="inline-block h-1.5 w-1.5 rounded-full bg-gray-500"></span>Switch to driving here
-				</button>
-				<button type="button" onclick={handleEnd} class="flex w-full cursor-pointer items-center gap-2 rounded px-2 py-[3px] text-left text-red-300 hover:bg-white/10 hover:text-white" data-testid="editor-end">
-					<span class="inline-block h-1.5 w-1.5 rounded-full bg-red-400"></span>End editor
-				</button>
+				<div class="sr-label pb-1.5">Session</div>
+				<div class="grid grid-cols-2 gap-1.5">
+					<button type="button" onclick={switchToDriving} class="sr-btn" title="End the editor and start driving at the camera" data-testid="editor-switch-driving">Drive here</button>
+					<button type="button" onclick={handleEnd} class="sr-btn sr-btn-danger" data-testid="editor-end">End editor</button>
+				</div>
 			</div>
 			<div class="pt-3 text-[10px] text-gray-500">read-only: the editor never moves or deletes anything but its camera</div>
 		</div>
 	</aside>
 
 	<!-- right column: outliner -->
-	<aside class="absolute inset-y-0 right-0 z-20 flex w-[300px] max-w-[46vw] flex-col bg-black/40 px-2 py-2 backdrop-blur-[2px]" data-testid="editor-outliner">
+	<aside class="sr-col sr-col-right absolute inset-y-0 right-0 z-20 flex w-[300px] max-w-[46vw] flex-col px-2 py-3" data-testid="editor-outliner">
 		<div class="flex items-center justify-between px-2 pb-1">
-			<span class="text-[10px] uppercase tracking-widest text-gray-500">Outliner · {$worldActorsInfo.total}{$worldActorsInfo.truncated ? '+' : ''}</span>
-			<button type="button" onclick={() => requestWorldActors()} class="cursor-pointer text-[10px] text-gray-400 hover:text-white">refresh</button>
+			<span class="sr-label">Outliner · {$worldActorsInfo.total}{$worldActorsInfo.truncated ? '+' : ''}</span>
+			<button type="button" onclick={() => requestWorldActors()} class="sr-btn sr-btn-sm sr-btn-ghost">refresh</button>
 		</div>
 		<input
 			type="search"
 			bind:value={search}
 			placeholder="filter by name, role, type…"
 			aria-label="Filter actors"
-			class="mx-2 mb-1 rounded border border-gray-700 bg-gray-900/80 px-2 py-1 text-[11px] text-gray-100 placeholder-gray-500 focus:border-cyan-500 focus:outline-none"
+			class="sr-input mx-2 mb-1"
 		/>
 		<div class="min-h-0 flex-1 overflow-y-auto">
 			{#each grouped as g (g.group)}
-				<div class="px-2 pb-0.5 pt-2 text-[10px] uppercase tracking-widest text-gray-500">{g.label} · {g.items.length}</div>
+				<div class="sr-label px-2 pb-1 pt-3">{g.label} · {g.items.length}</div>
 				{#each g.items as actor (actor.id)}
 					<button
 						type="button"
 						onclick={() => handleRowClick(actor)}
 						ondblclick={() => focusActor(actor.id)}
 						aria-pressed={$selectedActorId === actor.id}
-						class="flex w-full cursor-pointer items-center gap-2 rounded px-2 py-[2px] text-left {$selectedActorId === actor.id ? 'bg-white/15 text-white' : 'text-gray-200 hover:bg-white/10'}"
+						class="sr-row flex w-full cursor-pointer items-center gap-2 px-2 py-[3px] text-left {$selectedActorId === actor.id ? 'text-white' : 'text-gray-200'}"
 						data-testid="outliner-row"
 					>
 						<span class="truncate">{actor.name}</span>

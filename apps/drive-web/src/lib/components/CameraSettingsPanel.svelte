@@ -56,28 +56,21 @@
 	}
 </script>
 
-<div class="absolute bottom-16 left-2 z-30 w-64 bg-gray-900/95 border border-gray-700 rounded-xl overflow-hidden pointer-events-auto flex flex-col">
+<div class="sr-panel absolute bottom-16 left-2 z-30 w-64 overflow-hidden pointer-events-auto flex flex-col">
 	<!-- Header -->
-	<div class="p-2.5 border-b border-gray-700 flex items-center justify-between">
-		<span class="text-xs font-semibold text-white tracking-wider uppercase">Camera</span>
-		<button onclick={onClose}
-			class="px-2 py-0.5 bg-gray-700 hover:bg-gray-600 rounded text-xs text-gray-300">
-			X
-		</button>
+	<div class="px-3 py-2 border-b border-white/10 flex items-center justify-between">
+		<span class="sr-panel-title">Camera</span>
+		<button onclick={onClose} class="sr-close" aria-label="Close">&times;</button>
 	</div>
 
 	<!-- Aspect ratio presets -->
-	<div class="p-2 flex flex-col gap-1">
-		<span class="text-[10px] font-body text-gray-500 tracking-widest uppercase mb-0.5">Aspect Ratio</span>
+	<div class="p-2.5 flex flex-col gap-1.5">
+		<span class="sr-label mb-1">Aspect ratio</span>
 		{#each ASPECT_PRESETS as p}
 			<button
 				onclick={() => applyAspect(p)}
 				disabled={busy}
-				class="flex items-center justify-between px-3 py-2 rounded text-left transition-colors
-					{activeAspect === p.id
-						? 'bg-cyan-600/30 border border-cyan-500/50 text-white'
-						: 'bg-gray-800 hover:bg-gray-700 text-gray-300 border border-transparent'}
-					{busy ? 'opacity-60 cursor-wait' : 'cursor-pointer'}"
+				class="sr-option flex items-center justify-between px-3 py-2 text-left {activeAspect === p.id ? 'sr-option-on' : ''} {busy ? 'opacity-60 cursor-wait' : 'cursor-pointer'}"
 			>
 				<div class="flex items-center gap-2">
 					<!-- Visual aspect ratio indicator -->
@@ -95,18 +88,14 @@
 	</div>
 
 	<!-- FOV presets -->
-	<div class="p-2 border-t border-gray-700">
-		<span class="text-[10px] font-body text-gray-500 tracking-widest uppercase mb-1 block">Field of View</span>
-		<div class="flex gap-1">
+	<div class="p-2.5 border-t border-white/10">
+		<span class="sr-label mb-1.5 block">Field of view</span>
+		<div class="flex gap-1.5">
 			{#each FOV_PRESETS as f}
 				<button
 					onclick={() => applyFov(f.value)}
 					disabled={busy}
-					class="flex-1 px-2 py-1.5 rounded text-[11px] transition-colors
-						{activeFov === f.value
-							? 'bg-cyan-600/30 border border-cyan-500/50 text-white'
-							: 'bg-gray-800 hover:bg-gray-700 text-gray-300 border border-transparent'}
-						{busy ? 'opacity-60 cursor-wait' : 'cursor-pointer'}"
+					class="sr-option flex-1 px-2 py-1.5 text-[11px] {activeFov === f.value ? 'sr-option-on' : ''} {busy ? 'opacity-60 cursor-wait' : 'cursor-pointer'}"
 				>
 					<div>{f.label}</div>
 					<div class="text-[9px] text-gray-500">{f.value}°</div>
@@ -116,7 +105,7 @@
 	</div>
 
 	<!-- Footer note -->
-	<div class="px-2.5 py-1.5 border-t border-gray-700">
+	<div class="px-2.5 py-1.5 border-t border-white/10">
 		<span class="text-[10px] text-gray-500">Resizing respawns the sensor (~0.5s pause)</span>
 	</div>
 </div>

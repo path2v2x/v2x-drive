@@ -309,21 +309,21 @@
 		<div bind:this={mapContainer} class="h-full w-full"></div>
 
 		<!-- Drawing toolbar -->
-		<div class="absolute left-4 top-4 z-10 flex gap-1 rounded-lg border border-gray-700 bg-gray-900/95 p-1 backdrop-blur-sm">
+		<div class="sr-seg absolute left-4 top-4 z-10 w-80 backdrop-blur-md">
 			<button
-				class="rounded px-3 py-1.5 text-xs font-medium transition-colors {activeTool === 'rectangle' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white'}"
+				aria-pressed={activeTool === 'rectangle'}
 				onclick={() => setTool('rectangle')}
 			>
 				Rectangle
 			</button>
 			<button
-				class="rounded px-3 py-1.5 text-xs font-medium transition-colors {activeTool === 'polygon' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white'}"
+				aria-pressed={activeTool === 'polygon'}
 				onclick={() => setTool('polygon')}
 			>
 				Polygon
 			</button>
 			<button
-				class="rounded px-3 py-1.5 text-xs font-medium transition-colors {activeTool === 'select' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white'}"
+				aria-pressed={activeTool === 'select'}
 				onclick={() => setTool('select')}
 			>
 				Select
@@ -332,14 +332,14 @@
 
 		<!-- Close button -->
 		<button
-			class="absolute right-4 top-4 z-10 rounded-lg border border-gray-700 bg-gray-900/95 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-gray-800"
+			class="sr-btn absolute right-14 top-4 z-10 backdrop-blur-md"
 			onclick={handleClose}
 		>
 			Save & Close
 		</button>
 
 		<!-- Instructions -->
-		<div class="absolute bottom-4 left-4 z-10 rounded-lg border border-gray-700/50 bg-gray-900/90 px-3 py-2 text-xs text-gray-400 backdrop-blur-sm">
+		<div class="sr-panel absolute bottom-4 left-4 z-10 px-3 py-2 text-xs text-gray-300">
 			{#if activeTool === 'rectangle'}
 				Click and drag to draw a V2X zone rectangle. Set it as a warning or geo-fence in the side panel.
 			{:else if activeTool === 'polygon'}
@@ -351,9 +351,9 @@
 	</div>
 
 	<!-- Zone list sidebar -->
-	<div class="flex w-80 flex-col border-l border-gray-800 bg-gray-900">
-		<div class="border-b border-gray-800 px-4 py-3">
-			<h2 class="text-sm font-semibold text-white">V2X Zones</h2>
+	<div class="flex w-80 flex-col border-l border-white/10 bg-gray-900">
+		<div class="border-b border-white/10 px-4 py-3">
+			<h2 class="sr-panel-title">V2X zones</h2>
 			<p class="mt-0.5 text-xs text-gray-500">{zones.length} zone{zones.length !== 1 ? 's' : ''} defined</p>
 		</div>
 
@@ -366,7 +366,7 @@
 
 			{#each zones as zone (zone.id)}
 				<div
-					class="border-b border-gray-800/50 px-4 py-3 transition-colors {editingZoneId === zone.id ? 'bg-gray-800/50' : 'hover:bg-gray-800/30'}"
+					class="border-b border-white/5 px-4 py-3 transition-colors {editingZoneId === zone.id ? 'bg-gray-800/50' : 'hover:bg-gray-800/30'}"
 				>
 					{#if editingZoneId === zone.id}
 						<!-- Editing form -->
@@ -375,30 +375,30 @@
 								type="text"
 								bind:value={zoneName}
 								placeholder="Zone name"
-								class="rounded border border-gray-700 bg-gray-800 px-2 py-1 text-xs text-white placeholder:text-gray-600 focus:border-blue-500 focus:outline-none"
+								class="sr-input"
 							/>
 							<textarea
 								bind:value={zoneMessage}
 								placeholder="Alert message shown when car enters this zone"
 								rows="2"
-								class="rounded border border-gray-700 bg-gray-800 px-2 py-1 text-xs text-white placeholder:text-gray-600 focus:border-blue-500 focus:outline-none"
+								class="sr-input"
 							></textarea>
 							<select
 								bind:value={zoneKind}
-								class="rounded border border-gray-700 bg-gray-800 px-2 py-1 text-xs text-white focus:border-blue-500 focus:outline-none"
+								class="sr-input"
 							>
 								<option value="geofence">Geo-fence (draws boundary)</option>
 								<option value="warning">Warning (notification only)</option>
 							</select>
-							<div class="flex gap-1">
+							<div class="flex gap-1.5">
 								<button
-									class="flex-1 rounded bg-blue-600 px-2 py-1 text-xs font-medium text-white hover:bg-blue-500"
+									class="sr-btn sr-btn-sm sr-btn-primary flex-1"
 									onclick={saveZoneEdit}
 								>
 									Save
 								</button>
 								<button
-									class="rounded bg-red-600/20 px-2 py-1 text-xs font-medium text-red-400 hover:bg-red-600/30"
+									class="sr-btn sr-btn-sm sr-btn-danger"
 									onclick={() => deleteZone(zone.id)}
 								>
 									Delete
@@ -431,28 +431,28 @@
 		</div>
 
 		<!-- Footer actions -->
-		<div class="border-t border-gray-800 px-4 py-3 flex flex-col gap-2">
+		<div class="border-t border-white/10 px-4 py-3 flex flex-col gap-2">
 			{#if showSaveDialog}
-				<div class="flex gap-1">
+				<div class="flex gap-1.5">
 					<input
 						type="text"
 						bind:value={scenarioNameInput}
 						placeholder="Scenario name..."
-						class="flex-1 rounded border border-gray-700 bg-gray-800 px-2 py-1.5 text-xs text-white placeholder:text-gray-600 focus:border-blue-500 focus:outline-none"
+						class="sr-input flex-1"
 						onkeydown={(e) => {
 							if (e.key === 'Enter') handleSaveAsScenario();
 							if (e.key === 'Escape') { showSaveDialog = false; scenarioNameInput = ''; }
 						}}
 					/>
 					<button
-						class="rounded bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+						class="sr-btn sr-btn-primary"
 						onclick={handleSaveAsScenario}
 						disabled={!scenarioNameInput.trim()}
 					>
 						Save
 					</button>
 					<button
-						class="rounded bg-gray-700 px-2 py-1.5 text-xs text-gray-300 hover:bg-gray-600"
+						class="sr-btn"
 						onclick={() => { showSaveDialog = false; scenarioNameInput = ''; }}
 					>
 						X
@@ -460,7 +460,7 @@
 				</div>
 			{:else}
 				<button
-					class="w-full rounded border border-blue-600/40 bg-blue-600/10 px-3 py-2 text-xs font-medium text-blue-300 transition-colors hover:bg-blue-600/20 disabled:opacity-40 disabled:cursor-not-allowed"
+					class="sr-btn w-full"
 					onclick={() => { showSaveDialog = true; }}
 					disabled={zones.length === 0}
 					title={zones.length === 0 ? 'Draw at least one zone to save' : 'Save these zones as a reusable scenario'}
@@ -472,7 +472,7 @@
 				<p class="text-center text-[10px] text-gray-400">{saveStatus}</p>
 			{/if}
 			<button
-				class="w-full rounded bg-green-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-green-500"
+				class="sr-btn sr-btn-primary w-full"
 				onclick={handleClose}
 			>
 				Done — Back to Drive
